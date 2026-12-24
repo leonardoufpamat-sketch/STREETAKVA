@@ -81,7 +81,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <div id="ctl"><div class="pad" id="dp"><span></span><div class="b" data-k="up">▲</div><span></span><div class="b" data-k="left">◀</div><div class="b" data-k="down">▼</div><div class="b" data-k="right">▶</div></div>
 <div class="pad" id="ab"><div class="b" id="sp" data-k="sp" data-letter="L">ESPECIAL</div><div class="b" data-k="p" data-letter="J">SOCO</div><div class="b" data-k="k" data-letter="K">CHUTE</div></div></div>
 <button id="muteBtn" aria-label="Som">🔊</button>
-<button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V22</div>
+<button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V23</div>
 <div id="ov"><div class="card">
  <div id="vMenu"><h1>STREET AKVA</h1><p id="mMsg" class="m"></p>
   <button id="bStory">MODO HISTÓRIA</button><button data-run="Copa">COPA</button><button data-run="Sobrevivência">SOBREVIVÊNCIA</button><button data-run="Treino">TREINAMENTO</button><button id="bSolo">LUTA RÁPIDA (1 JOGADOR)</button><button id="bOnline">JOGAR ONLINE (2 JOGADORES)</button><button id="bDiff">DIFICULDADE: NORMAL</button><button id="bScen">CENÁRIO: ALEATÓRIO</button><button id="how">COMO JOGAR</button></div>
@@ -366,9 +366,30 @@ const BAD=/\b(porra|caralho|merda|puta que pariu)\b/i;
 function clean(t){t=t.replace(/Sem querer o caralho/i,'Sem querer, não').replace(/,?\s*que (merda|porra)( de)?/gi,'').replace(/^(Porra|Caralho)(\.\.\.|,|!)\s*/,'').replace(/,?\s*\b(porra|caralho|merda|puta que pariu)\b/gi,'').replace(/(^|\s)(Porra|Caralho)[,!]?\s+/g,'$1').replace(/\s+([!?.])/g,'$1');return t.charAt(0).toUpperCase()+t.slice(1)}
 function cuss(t,k){if(BAD.test(t))return t;const w=[', porra',', caralho',', que merda',', puta que pariu'][k%4];return t.replace(/([!?.]+)$/,w+'$1')}
 function mauFix(dl,a,j){const M=sf('SGT MAURO LIMA');if(M<0||(a!==M&&j!==M))return dl;if(isC(a)||isC(j))return dl.map(e=>e[0]===M&&typeof e[1]==='string'?[e[0],clean(e[1])]:e);return dl.map((e,k)=>e[0]===M&&typeof e[1]==='string'&&e[1].length>12?[e[0],cuss(e[1],k)]:e)}
+const papoF={
+'TEN COHEN':['Cohen, tu viu quem saiu da pista montado?','Vi a escala, Filipe. Se tiver paquito, pode riscar meu nome.','Era só pra reconhecer o cavalo, Cohen.','Então tá. Mas a escala fica contigo, Filipe.'],
+'SGT MAURO LIMA':['Ministro, já fez a chamada?','Fiz, tenente. Deu falta de um cavalo e do meu cigarro.','E a turma?','Presente, senhor. Aprovada já é outra história!'],
+'CB MOISÉS':['Moisés, o que foi que tu viu?','Meu cavalo indo embora, senhor. E eu ficando.','E quem ficou contigo?','Ninguém, tenente. Até hoje tô atrás de um canga.'],
+'SD PORPINO':['Porpino, o que foi que gritaram na pista?','Tenente, diga só uma palavra. Começa com Nes…','Nescau?','Até o senhor, tenente?!'],
+'CB SANTOS JR':['Santos, ouviu o toque de reunir?','Ouvi, senhor. Entrei na formação errada.','Qual era a tua?','A da banda, tenente. Com meu sax!'],
+'SD DANIEL LIMA':['Daniel, que balaclava é essa?','É improvisada, tenente.','E esse elástico escrito G na testa?','O senhor repara em tudo, hein?'],
+'CB BERKLLEY':['Berklley, quem tava de serviço naquela noite?','O senhor quer a escala ou um extra?','Pedi um nome, cabo.','Já botei o meu, tenente!'],
+'SD CARVALHO':['Carvalho, tu viu a bandeira no meio da fumaça?','Vi, senhor. Fui eu que fiz.','E o que tu ainda tá procurando?','Quem vai me pagar, tenente!'],
+'SGT MARCO ANTÔNIO':['Marco, conferiu a cavalaria?','Tenente, eu conferi foi a quartilharia!','E bateu a conta?','Na quartilharia bateu, senhor.'],
+'SD LUCAS PINHEIRO':['Pinheiro, ouvi uma pancada lá na pista.','Só uma, tenente?','Uma. Depois ficou tudo quieto.','Então a marreta funcionou, senhor!'],
+'SGT PARAGUAÇU':['Paraguaçu, quem botou a turma em silêncio?','Tenente, o velho homem voltou.','E precisou falar alguma coisa?','Só olhei, senhor.'],
+'CB DE OLIVEIRA':['De Oliveira, que negócio é esse na tua mão?','É o antídoto, tenente.','E o veneno do escorpião?','Pelo resultado, acho que troquei os frascos, senhor.'],
+'CB MARLLO':['Marllo, tu não esqueceu nada hoje?','Conferi a sela, o freio e o estribo, tenente.','E o remédio?','Sabia que tava faltando alguma coisa, senhor!'],
+'SD KELVIN':['Kelvin, por que tu tá correndo desse jeito?','Tô no sanha, tenente!','Eu só ia perguntar as horas.','Já tô atrasado, senhor?'],
+'MOTO-TÁXI 0534':['Tem corrida pra pista?','Tem, chefe. Mas só levo um.','É só pra mim.','Ainda bem. O último queria levar a sela!'],
+'TEN FILIPE':['Filipe, tu também veio conferir a pista?','Vim. Agora quero ver quem vai conferir a gente.','Deu empate na conferência.','Na revanche a gente resolve.']
+};
+function falaF(a,b,pos=false){
+ const o=a===lieutenant?b:a, f=papoF[D.F[o].name], k=pos?2:0;
+ return [[lieutenant,f[k]],[o,f[k+1]]]
+}
 function storyIntro(a,j,n,last){
- if(j===14)return [[a,'Tenente Filipe, o senhor tem alguma pista sobre o cavaleiro?'],[j,'O que aconteceu com o cavalo que ficou na pista?']];
- if(a===14)return [[a,last?'Falta esclarecer uma coisa. De quem era o outro cavalo?':'O que você sabe sobre a troca dos cavalos?'],[j,last?'Tenente, depois da luta o senhor vai entender.':'Senhor, só consegui ver um vulto na fumaça.']];
+ if(a===lieutenant||j===lieutenant)return falaF(a,j);
  return cohenFix(mauFix(storyIntro0(a,j,n,last),a,j),a,j,n)}
 
 
@@ -425,16 +446,19 @@ function storyOutro(a,j,n,last){
  const k=sf('SD KELVIN'),m=sf('CB MOISÉS'),p=sf('SGT PARAGUAÇU');
  return [[p,'Senhores… o velho homem voltou!'],[p,'Aluno 14! De quem era o cavalo que tu montou?'],[m,'Do aluno 13…'],[p,'E quem era o cavaleiro misterioso?'],[m,'SD Kelvin! Tu saiu no MEU cavalo!'],[k,'Foi sem querer, Moisés! Eu tava no sanha e confundi os cavalos!'],[m,'Eu fiquei só olhando… Aí peguei o teu.'],[p,'Os instrutores encanaram, ninguém pagou e até hoje a turma conta essa história.']]
  }
- if(j===14)return [[j,'Procure saber quem montou no cavalo que sobrou.'],[a,'Sim, senhor. Obrigado, tenente.']];
- if(a===14)return [[j,'Tenente, '+clues16[n%clues16.length].replace(/^./,s=>s.toLowerCase())]];
- return [[j,clues16[n%clues16.length]],[a,n%3===0?'Vou ouvir o resto da turma.':n%3===1?'Agora a história começa a fazer sentido.':'Essa resenha ainda vai longe…']]
+ if(a===lieutenant||j===lieutenant)return [...falaF(a,j,true),[j,clues16[n%clues16.length]]];
+ const nm=D.F[j].name,f=DEF[nm],dl=[];
+ if(D.F[a].name==='CB MARLLO'&&nm==='CB SANTOS JR')dl.push([a,'Sabe por que tu perdeu? Porque tu é gordo!']);
+ if(f)dl.push([j,f(a)]);
+ dl.push([j,clues16[n%clues16.length]]);
+ return cohenFix(mauFix(dl,a,j),a,j,n)
 }
 const PAIR={'SGT MAURO LIMA|TEN COHEN':[['SGT MAURO LIMA','Chefe, tem um cigarro aí pro ministro?'],['TEN COHEN','Não fumo, sargento. E não vou de paquito!']],'SGT MAURO LIMA|SGT PARAGUAÇU':[['SGT PARAGUAÇU','Mauro, apaga esse cigarro, porra!'],['SGT MAURO LIMA','Calma, sargento, é só uma tragada. O Ministério resolve.']],'SGT MARCO ANTÔNIO|SGT MAURO LIMA':[['SGT MARCO ANTÔNIO','Coé, ministro? Me dá um cigarro?'],['SGT MAURO LIMA','Porra, antigão, compra o teu!']],'CB SANTOS JR|SGT MAURO LIMA':[['SGT MAURO LIMA','Santos, tu tá reprovado em saxofone!'],['CB SANTOS JR','Sargento, era pra eu estar na banda!']],'SD CARVALHO|SGT MAURO LIMA':[['SD CARVALHO','Ministro, paga a bandeira que eu fiz!'],['SGT MAURO LIMA','Porra, Carvalho, o MEC não tem verba pra isso!']],'SD CARVALHO|TEN COHEN':[['SD CARVALHO','Chefe, tu vai pagar a bandeira que eu fiz?'],['TEN COHEN','Essa bandeira é de paquito?'],['SD CARVALHO','Não, senhor! Sem paquito, é da gráfica!']],'SGT MARCO ANTÔNIO|TEN COHEN':[['SGT MARCO ANTÔNIO','Coé, senhor? Missão de paquito hoje?'],['TEN COHEN','Nem a pau! Paquito eu não visto!']],'SGT PARAGUAÇU|TEN COHEN':[['SGT PARAGUAÇU','Tenente, o desfile é de paquito!'],['TEN COHEN','Então o senhor vai sozinho, sargento!']],'CB MARLLO|TEN COHEN':[['CB MARLLO','Senhor, eu não tomei meu remédio hoje!'],['TEN COHEN','E eu não visto paquito. Cada um com seu problema.']],'CB MOISÉS|TEN COHEN':[['CB MOISÉS','Chefe, tô precisando de um canga!'],['TEN COHEN','Canga eu não sou. E de paquito muito menos!']],'CB SANTOS JR|TEN COHEN':[['CB SANTOS JR','Senhor, na banda eu até uso paquito!'],['TEN COHEN','Aí o senhor toca. Eu luto.']],'SD DANIEL LIMA|TEN COHEN':[['SD DANIEL LIMA','Chefe, o senhor prefere cueca ou paquito?'],['TEN COHEN','Cueca! Paquito nunca mais!']],'CB MARLLO|SGT MARCO ANTÔNIO':[['CB MARLLO','Eu não tomei meu remédio hoje!'],['SGT MARCO ANTÔNIO','Imagine eu.']],'CB MARLLO|CB SANTOS JR':[['CB MARLLO','Eu não gosto de gordos!'],['CB SANTOS JR','Ainda bem que não sou.']],'SD CARVALHO|CB MOISÉS':[['CB MOISÉS','Carvalho! Tô precisando de um canga pra ir ao alojamento.'],['SD CARVALHO','Nunca mais, Moisés. Esse erro eu não cometo de novo!']],'SD DANIEL LIMA|SGT PARAGUAÇU':[['SGT PARAGUAÇU','Daniel! Colocar balaclava!'],['SD DANIEL LIMA','Já coloquei, sargento! ...É uma cueca.']],'SD CARVALHO|SGT MARCO ANTÔNIO':[['SD CARVALHO','Marco, tu vai pagar a bandeira?'],['SGT MARCO ANTÔNIO','Que bandeira? Do COTE?']],'CB DE OLIVEIRA|CB SANTOS JR':[['CB DE OLIVEIRA','Fala, turma do 7º!'],['CB SANTOS JR','Cadê o clipe, Oliveira?']],'SD KELVIN|SD LUCAS PINHEIRO':[['SD LUCAS PINHEIRO','Kelvin... sem pancada nas partes, hein!'],['SD KELVIN','Foi sem querer!']]};
 function pairLines(a,b){const x=PAIR[D.F[a].name+'|'+D.F[b].name]||PAIR[D.F[b].name+'|'+D.F[a].name];return x?x.map(([n,s])=>[sf(n),s]):[]}
 const REFUSE=['Deus me livre, Moisés!','Canga? Tá doido?! Deus me livre!','Eu? Teu canga? Nem a pau!','Procura outro, Moisés... Deus me livre!','No curso ninguém quis, eu não vou ser o primeiro!'];
 const QSM=['Roubaram o MEU cavalo, o do aluno 14! Tu viu alguma coisa?','Alguém pegou o cavalo do aluno 14. É o meu! Foi tu?','Cadê o meu cavalo, o do aluno 14? Tu sabe de algo?'];
 function cangaLines(m,o){const pl=pairLines(m,o);if(pl.length)return pl;return[[m,'Tu quer ser meu canga?'],[o,REFUSE[Math.floor(Math.random()*REFUSE.length)]]]}
-function introLines(a,b){if(a===14||b===14)return [];const M=sf('CB MOISÉS');if(M>=0&&(a===M||b===M)){const o=a===M?b:a;return[...cangaLines(M,o),...(INTRO[D.F[o].name]?[[o,INTRO[D.F[o].name](M)]]:[])]}return[...pairLines(a,b),...[[a,b],[b,a]].filter(([i])=>INTRO[D.F[i].name]&&!(pairLines(a,b).length&&D.F[i].name==='CB MARLLO')).map(([i,o])=>[i,INTRO[D.F[i].name](o)])]}
+function introLines(a,b){if(a===lieutenant||b===lieutenant)return falaF(a,b);const M=sf('CB MOISÉS');if(M>=0&&(a===M||b===M)){const o=a===M?b:a;return[...cangaLines(M,o),...(INTRO[D.F[o].name]?[[o,INTRO[D.F[o].name](M)]]:[])]}return[...pairLines(a,b),...[[a,b],[b,a]].filter(([i])=>INTRO[D.F[i].name]&&!(pairLines(a,b).length&&D.F[i].name==='CB MARLLO')).map(([i,o])=>[i,INTRO[D.F[i].name](o)])]}
 function startOnline(a,b){F1=mk(a,160,1,false);F2=mk(b,440,-1,false);bgIdx=pickBg();bg=BG[bgIdx];net.gen++;round=1;wins=[0,0];newRound()}
 function startFight(i,jj){Mus.setBpm(144);let j;if(jj!==undefined)j=jj;else do{j=Math.floor(Math.random()*SELN())}while(j===i);
  F1=mk(i,160,1,false);F2=mk(j,440,-1,true);bgIdx=pickBg();bg=BG[bgIdx];
@@ -567,7 +591,7 @@ function stepShots(){
 function endRound(winner){if(mode!=='fight')return;
  const old=F1;narrate(4);winner.say=cheers[winner.i];winner.sayT=F1.d===filipe||F2.d===filipe?0:95;winner.win=true;const w=winner===F1?0:1;wins[w]++;msg=net.on?winner.d.name+' VENCEU!':(w===0?'VOCÊ VENCEU!':'VOCÊ PERDEU')+' ';msgT=150;shots=[];
  setTimeout(()=>{if(old!==F1||mode!=='between')return;
- if(!net.on){if(!w&&!(score===2&&run==="Copa"))narrate(5);if(finishBout(w))return}if(story.on&&w===0&&wins[w]>=2){const lastS=story.n>=story.opp.length-1;showDialog(storyOutro(story.pl,story.opp[story.n],story.n,bossLast()&&!(story.ex&&lastS)),()=>{if(lastS){startCredits()}else{story.n++;startStage()}});return}if(wins[w]>=2&&!net.on){const ls=winner===F1?F2:F1,respect=winner.d===filipe||ls.d===filipe,fv=respect?null:VIT[winner.d.name],fd=respect?null:DER[ls.d.name];const fin=()=>{mode='over';msg=(w===0?(story.on?'VOCÊ ZEROU A HISTÓRIA!':'CAMPEÃO!'):'GAME OVER');msgT=9999};const dl=[];if(fv)dl.push([winner.i,fv(ls.i)]);if(fd)dl.push([ls.i,fd(winner.i)]);if(dl.length)showDialog(dl,fin);else fin();return}if(wins[w]>=2){mode='over';msg='FIM DE JOGO';msgT=9999}else{round++;newRound()}},1800);mode='between'}
+ if(!net.on){if(!w&&!(score===2&&run==="Copa"))narrate(5);if(finishBout(w))return}if(story.on&&w===0&&wins[w]>=2){const lastS=story.n>=story.opp.length-1;showDialog(storyOutro(story.pl,story.opp[story.n],story.n,bossLast()&&!(story.ex&&lastS)),()=>{if(lastS){startCredits()}else{story.n++;startStage()}});return}if(wins[w]>=2&&!net.on){const ls=winner===F1?F2:F1,respect=winner.d===filipe||ls.d===filipe,fv=respect?null:VIT[winner.d.name],fd=respect?null:DER[ls.d.name];const fin=()=>{mode='over';msg=(w===0?(story.on?'VOCÊ ZEROU A HISTÓRIA!':'CAMPEÃO!'):'GAME OVER');msgT=9999};const dl=respect?falaF(winner.i,ls.i,true):[];if(fv)dl.push([winner.i,fv(ls.i)]);if(fd)dl.push([ls.i,fd(winner.i)]);if(dl.length)showDialog(dl,fin);else fin();return}if(wins[w]>=2){mode='over';msg='FIM DE JOGO';msgT=9999}else{round++;newRound()}},1800);mode='between'}
 function update(){
  if(paused&&!net.on){ui();return}
  if(mode==='fight'&&vs){if(!msgT||!msg.startsWith('ROUND'))vs=0;else{vs--;ui();return}}
