@@ -81,7 +81,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <div id="ctl"><div class="pad" id="dp"><span></span><div class="b" data-k="up">▲</div><span></span><div class="b" data-k="left">◀</div><div class="b" data-k="down">▼</div><div class="b" data-k="right">▶</div></div>
 <div class="pad" id="ab"><div class="b" id="sp" data-k="sp" data-letter="L">ESPECIAL</div><div class="b" data-k="p" data-letter="J">SOCO</div><div class="b" data-k="k" data-letter="K">CHUTE</div></div></div>
 <button id="muteBtn" aria-label="Som">🔊</button>
-<button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V28</div>
+<button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V29</div>
 <div id="ov"><div class="card">
  <div id="vMenu"><h1>STREET AKVA</h1><p id="mMsg" class="m"></p>
   <button id="bStory">MODO HISTÓRIA</button><button data-run="Copa">COPA</button><button data-run="Sobrevivência">SOBREVIVÊNCIA</button><button data-run="Treino">TREINAMENTO</button><button id="bSolo">LUTA RÁPIDA (1 JOGADOR)</button><button id="bOnline">JOGAR ONLINE (2 JOGADORES)</button><button id="bDiff">DIFICULDADE: NORMAL</button><button id="bScen">CENÁRIO: ALEATÓRIO</button><button id="how">COMO JOGAR</button></div>
@@ -97,6 +97,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <div><b>Contra a máquina</b> · Com o rival à direita, segure ← para defender ou ↓ + ← para bloquear rasteiras. Inverta o lado se ele passar por você.</div>
 <div><kbd>J</kbd> × 4 → <kbd>K</kbd> · De perto, toque a cada acerto. Termine com um chute para derrubar.</div>
 <div><kbd>J</kbd> + <kbd>K</kbd> · Pressione juntos bem perto para agarrar.</div>
+<div><b>Pátio → Baias</b> · Contra a máquina ou no treino, acerte um chute em pé no rival junto à cerca direita para atravessá-la.</div>
 <div><kbd>↓</kbd> + <kbd>K</kbd> · Rasteira &nbsp; <kbd>↑</kbd> depois <kbd>K</kbd> · Chute aéreo</div>
 <div><b>Contra-ataque</b> · Logo após bloquear, solte a defesa e ataque com soco ou chute.</div>
 </section>
@@ -477,7 +478,7 @@ let rcKey='',rcOk=false;
 function fightCue(){if(mode==='fight'&&msg.indexOf('ROUND')===0&&msgT>0){const k=round+':'+wins.join();if(rcKey!==k){rcKey=k;narrate(Math.min(2,round-1));rcOk=true;if(!rcOk)Mus.sfx('round')}}else if(msg.indexOf('ROUND')!==0&&msg!=='FIGHT!')rcKey='';
  if(mode==='fight'&&msg==='FIGHT!'&&msgT>0){if(!fightSaid){fightSaid=true;flash=6;narrate(3)}}else fightSaid=false}
 let freeze=0,spark=null;
-function newRound(){vs=!net.on&&round===1&&run!=='Treino'?95:0;rcKey='';shake=0;freeze=0;spark=null;bh.used=false;bh.run=null;bh.n=[];bh.away=false;bh.rear=-1;F1.x=160;F2.x=440;shots=[];[F1,F2].forEach(f=>{Object.assign(f,{downT:0,rip:0,throwT:0,sayT:0,toss:0,speed:0,follow:null,queue:null,buffer:0,combo:0,guard:false,confirmed:false,dsh:0,inv:0});f.win=false;f.kt=0;f.hp=100;f.pw=0;f.act='idle';f.y=0;f.vy=0;f.stun=0;f.t=0;f.cd=0;f.crouch=false});F1.face=1;F2.face=-1;timer=60;mode='fight';msg=round>=3?'ROUND FINAL':'ROUND '+round;msgT=75;if(run==='Sobrevivência')F1.hp=carry;
+function newRound(){passage=null;if(round===1)brokenRails=false;vs=!net.on&&round===1&&run!=='Treino'?95:0;rcKey='';shake=0;freeze=0;spark=null;bh.used=false;bh.run=null;bh.n=[];bh.away=false;bh.rear=-1;F1.x=160;F2.x=440;shots=[];[F1,F2].forEach(f=>{Object.assign(f,{downT:0,rip:0,throwT:0,sayT:0,toss:0,speed:0,follow:null,queue:null,buffer:0,combo:0,guard:false,confirmed:false,dsh:0,inv:0});f.win=false;f.kt=0;f.hp=100;f.pw=0;f.act='idle';f.y=0;f.vy=0;f.stun=0;f.t=0;f.cd=0;f.crouch=false});F1.face=1;F2.face=-1;timer=60;mode='fight';msg=round>=3?'ROUND FINAL':'ROUND '+round;msgT=75;if(run==='Sobrevivência')F1.hp=carry;
  if(run==='Treino'){F2.x=222;msgT=0;msg='';F1.pw=100}}
 function reach(f,which){const a=f.d.act;const fi=which==='p'?a.punch:a.kick;const q=f.d.fr[Math.min(fi,f.d.fr.length-1)];return Math.max(28,q[3]-q[2])}
 const DIFF=[{n:'FÁCIL',atk:.045,sp:.025,dmg:.7,cd:42,mv:.85},{n:'NORMAL',atk:.08,sp:.05,dmg:1,cd:28,mv:1},{n:'DIFÍCIL',atk:.15,sp:.1,dmg:1.25,cd:16,mv:1.15}];
@@ -498,6 +499,73 @@ function input(f,o){if(run==='Treino'&&f===F2)return {};
  if(Math.random()<.004)I.u=true;if(f.aiM>.9&&ad<rp+20)I.d=true;
  return I}
 function gain(f,n){f.pw=Math.min(100,f.pw+n)}
+let passage=null,brokenRails=false;
+function railHit(a,b){
+ if(net.on||bgIdx!==1||mode!=='fight'||passage||a.act!=='kick'||a.crouch||a.y!==0||
+    a.face!==1||b.x<532||b.hp<=0||b.y!==0)return;
+ passage={a,b,t:0,x:a.x,z:Math.min(572,b.x-16)};
+ shots=[];flash=0;freeze=0;shake=0;spark=null;msgT=0;msg='';
+}
+function turnTick(){
+ const {a,b}=passage,t=++passage.t;
+ if(t===20||t===66)Mus.sfx('big');
+ if(t===20)shake=8;
+ if(t<96)return;
+ bgIdx=2;bg=BG[2];brokenRails=true;
+ for(const f of [a,b])Object.assign(f,{x:f===a?190:410,face:f===a?1:-1,y:0,vy:0,t:0,act:'idle',downT:0,guard:false,crouch:false,inv:0,stun:0,throwT:0,buffer:0,follow:null,confirmed:false,hit:false,dsh:0,combo:0,lastWalk:null});
+ passage=null;
+}
+function railPiece(x,y,r,w,h){
+ ctx.save();ctx.translate(x,y);ctx.rotate(r);
+ ctx.fillStyle='#60391f';ctx.fillRect(-w/2,1,w,h*.62);
+ ctx.fillStyle='#f6f4e7';ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2,-h/2);ctx.lineTo(w*.31,0);ctx.lineTo(w*.46,h*.12);ctx.lineTo(w*.28,h/2);ctx.lineTo(-w/2,h/2);ctx.fill();
+ ctx.restore()
+}
+function rubble(){
+ railPiece(28,284,-.19,81,7);railPiece(53,292,.14,65,5);
+ railPiece(12,252,-1.52,70,13);railPiece(89,287,-.6,18,4)
+}
+function drawPassage(){
+ const {a,b,t,x,z}=passage;
+ const ramp=(l,h)=>Math.max(0,Math.min(1,(t-l)/(h-l)));
+ const smooth=(l,h)=>{let p=ramp(l,h);return p*p*(3-2*p)};
+ const turn=smooth(20,60),zoom=smooth(0,20)*(1-turn),angle=turn*Math.PI/2;
+ // Two adjoining 90 degree views, projected through the turning camera.
+ ctx.save();ctx.translate(-438*zoom,-135*zoom);ctx.scale(1+.73*zoom,1+.73*zoom);
+ if(turn===0||turn===1)ctx.drawImage(BG[1+turn],0,0,600,320);
+ else for(let u=0;u<600;u+=2){
+  const ray=Math.atan((u-299)/300),side=angle+ray>Math.PI/4?1:0;
+  const local=ray+angle-side*Math.PI/2,img=BG[1+side],s=Math.max(1,Math.cos(local)/Math.cos(ray));
+  const sx=(.5+.5*Math.tan(local))*img.width;
+  ctx.drawImage(img,Math.max(0,Math.min(img.width-4,sx-2)),0,4,img.height,u,178*(1-s),2,320*s)
+ }
+ ctx.restore();
+ if(turn===1){ctx.globalAlpha=smooth(60,72);drawHorseF(0,BHX,BHY,BHS,false);rubble();ctx.globalAlpha=1}
+ const fly=ramp(20,66),land=smooth(66,78),approach=smooth(26,82);
+ const bx=z+(515-z)*smooth(0,20)-105*fly+12*Math.sin(Math.PI*fly);
+ const oy=-58*smooth(0,20)-4*84*fly*(1-fly)+58*fly-10*Math.sin(Math.PI*land);
+ const ax=x+(355-x)*smooth(0,22)-298*turn+133*approach;
+ drawF({...a,x:ax,act:t<12?'kick':t<82?'walk':'idle',t:t<12?9:t,stride:t*3,guard:false});
+ drawF({...b,x:bx,y:oy,act:t<89?'hit':'idle',downT:t<12||t>=89?0:t<66?30:t<81?15:6,stun:t<89?10:0,t:0});
+ if(t<20){
+  const p=smooth(0,20);ctx.globalAlpha=p;
+  for(let j=0;j<3;j++)railPiece(558,172+33*j,.055,164,9);
+  railPiece(592,206,-1.54,127,15);ctx.globalAlpha=1
+ }else{
+  const age=t-20;
+  ctx.globalAlpha=1-smooth(50,74);
+  for(let i=0;i<38;i++){
+   const vx=5*Math.sin(73*i+1),vy=-2-i%9;
+   railPiece(534+vx*age-480*turn,174+i%3*29+vy*age+.175*age*age,(i%2?1:-1)*age*(.05+i%6*.02),i<6?42+i*6:5+i%12,i<6?8:2+i%3)
+  }
+  ctx.globalAlpha=1
+ }
+ if(t>=66){
+  const p=ramp(66,96);ctx.fillStyle='rgba(217,184,141,'+(.35*(1-p))+')';
+  for(let i=0;i<22;i++){ctx.beginPath();ctx.ellipse(410+(i%2?1:-1)*(14+i*5*p),293-(i%7)*7*p,8+20*p,4+11*p,0,0,Math.PI*2);ctx.fill()}
+ }
+ ctx.globalAlpha=1
+}
 function strike(f,o,dmg,stun,push,gA,gD){
  if(o.inv>0)return;o.dsh=0;
  if(f.ai&&f!==F1&&!net.on)dmg=Math.max(1,Math.round(dmg*dfx().dmg*(f.boss?1.2:1)));if(o.boss&&!net.on)dmg=Math.max(1,Math.round(dmg*.85));
@@ -523,7 +591,7 @@ function strike(f,o,dmg,stun,push,gA,gD){
   if(f.combo>1)dmg=Math.max(1,Math.round(dmg*Math.max(.6,1-.1*(f.combo-1))));
  }
  Mus.sfx(dmg>=16?'big':'hit');f.hit=true;o.hp=Math.max(0,o.hp-dmg);o.act='hit';o.stun=stun;o.t=0;o.x+=f.face*push;o.crouch=false;gain(f,gA);gain(o,gD);
- if(run==='Treino'){o.hp=Math.max(1,o.hp);o.rest=0}if(o.hp<=0){o.act='ko';Mus.sfx('ko');endRound(f)}}
+ if(run==='Treino'){o.hp=Math.max(1,o.hp);o.rest=0}if(o.hp<=0){o.act='ko';Mus.sfx('ko');endRound(f)}else railHit(f,o)}
 function canBox(f){return ['SGT MARCO ANTÔNIO','SD CARVALHO','SD LUCAS PINHEIRO'].includes(f.d.name)}
 function step(f,o){
  const I=input(f,o);if(f.rip>0)f.rip--;if(f.downT>0)f.downT--;if(f.throwT>0)f.throwT--;if(f.land>0)f.land--;
@@ -611,10 +679,11 @@ function update(){
  if(mode==='title'||mode==='menu'){ttT++;if(ttHorse){ttHorse.x+=7;ttHorse.t++;if(ttHorse.x>700){ttHorse=null;ttNote=240}}if(ttNote>0)ttNote--;ui();return}
  if(mode==='fight'&&msgT>0&&msg.indexOf('ROUND')===0){}
  else if(mode==='fight'){
+  if(passage){turnTick();ui();return}
   if(!net.on&&freeze>0){freeze--;return}
   if(spark&&--spark.life<=0)spark=null;
   if(run==='Treino'){F1.pw=100;timer=60;if(!F2.stun&&F2.hp<100&&++F2.rest>65)F2.hp=100}
-  step(F1,F2);if(net.on||F2.hp>0)step(F2,F1);stepShots();F1.sayT>0&&F1.sayT--;F2.sayT>0&&F2.sayT--;
+  step(F1,F2);if(passage)return;if(net.on||F2.hp>0)step(F2,F1);if(passage)return;stepShots();F1.sayT>0&&F1.sayT--;F2.sayT>0&&F2.sayT--;
   if(F1.act!=='ko'&&F2.act!=='ko'){const d=F2.x-F1.x,m=30;if(Math.abs(d)<m&&F1.y===0&&F2.y===0&&F1.act!=='special'&&F2.act!=='special'){const p=(m-Math.abs(d))/2,s=d>=0?1:-1;F1.x-=p*s;F2.x+=p*s}}
   if(++tick%60===0&&--timer<=0){timer=0;const w=F1.hp>=F2.hp?F1:F2;F1===w?F2.hp=0:F1.hp=0;(w===F1?F2:F1).act='ko';endRound(w)}}
  else if(mode==='between'){F1.stun>0&&F1.stun--;F2.stun>0&&F2.stun--;F1.vy+=.5;F1.y=Math.min(0,F1.y+F1.vy);F2.vy+=.5;F2.y=Math.min(0,F2.y+F2.vy)}
@@ -1164,8 +1233,8 @@ function draw(){if(mode==='prologue'){prologue16();return}
    const fw=G.dense?(G.rows===3?38:50):G.mid?60:G.big?Math.min(100,G.tw-8):50,fh=fw*1.2;ctx.drawImage(FI.face[i],x+(G.tw-fw)/2,y+6+2*Math.sin(performance.now()/360+i),fw,fh);ctx.fillStyle='#fff';let fs=G.dense?11:(G.mid?12:G.big&&G.tw>=116?14:9);ctx.font='bold '+fs+'px system-ui';if(G.dense){while(ctx.measureText(D.F[i].name).width>G.tw-12&&fs>7){fs--;ctx.font='bold '+fs+'px system-ui'}}ctx.textAlign='center';ctx.fillText(D.F[i].name,x+G.tw/2,y+(G.dense?fh+(G.rows===3?16:20):G.mid?fh+28:G.big?fh+34:72))}
   return}
  ctx.save();if(shake>0){ctx.translate(Math.sin(shake*4)*shake*.6,Math.cos(shake)*2);if(!paused)shake--}
- ctx.drawImage(bg,0,0,W,320);
- drawBHback();[F1,F2].sort((a,b)=>a.x-b.x).forEach(drawF);drawBH();drawShots();ctx.restore();
+ if(passage&&mode==="fight")drawPassage();else{ctx.drawImage(bg,0,0,W,320);if(brokenRails&&bgIdx===2)rubble();
+ drawBHback();[F1,F2].sort((a,b)=>a.x-b.x).forEach(drawF);drawBH();drawShots()}ctx.restore();
  if(!net.on&&spark){
   const {x,y,life,block}=spark;
   ctx.save();ctx.translate(x,y);ctx.globalAlpha=life/9;
@@ -1290,7 +1359,7 @@ const Mus=(()=>{let ac=null,mg=null,nz=null,on=true,bpm=144,next=0,step=0,tm=nul
 (()=>{const b=document.getElementById('muteBtn');const r=()=>b.textContent=Mus.on?'🔊':'🔇';r();b.onclick=e=>{e.stopPropagation();Mus.start();Mus.toggle();if(!Mus.on)voice.pause();r()}})();
 // ================= ONLINE (sala por código, pelo próprio Claude) =================
 const $=id=>document.getElementById(id);
-function showView(v){if(v==='vMenu'){run='';vs=0;prize=false;sel.s=0;voice.pause()}$('ov').style.display=v?'flex':'none';$('ov').classList.toggle('tt',v==='vMenu');if(v==='vMenu')ttT=Math.max(ttT,300);$('ov').classList.toggle('guide',v==='guide');['vMenu','vOnline','vPause','guide'].forEach(x=>$(x).style.display=(x===v)?'block':'none')}
+function showView(v){if(v==='vMenu'){passage=null;brokenRails=false;run='';vs=0;prize=false;sel.s=0;voice.pause()}$('ov').style.display=v?'flex':'none';$('ov').classList.toggle('tt',v==='vMenu');if(v==='vMenu')ttT=Math.max(ttT,300);$('ov').classList.toggle('guide',v==='guide');['vMenu','vOnline','vPause','guide'].forEach(x=>$(x).style.display=(x===v)?'block':'none')}
 let RM=null,pollT=null,lostAt=0,lastSt='',myAg=0,agSeen=0,lastMask=-1,stc=0;
 const BROKERS=()=>window.AKVA_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const enc8=s=>new TextEncoder().encode(s),dec8=b=>new TextDecoder().decode(b);
