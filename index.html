@@ -81,7 +81,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <div id="ctl"><div class="pad" id="dp"><span></span><div class="b" data-k="up">▲</div><span></span><div class="b" data-k="left">◀</div><div class="b" data-k="down">▼</div><div class="b" data-k="right">▶</div></div>
 <div class="pad" id="ab"><div class="b" id="sp" data-k="sp" data-letter="L">ESPECIAL</div><div class="b" data-k="p" data-letter="J">SOCO</div><div class="b" data-k="k" data-letter="K">CHUTE</div></div></div>
 <button id="muteBtn" aria-label="Som">🔊</button>
-<button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V25</div>
+<button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V26</div>
 <div id="ov"><div class="card">
  <div id="vMenu"><h1>STREET AKVA</h1><p id="mMsg" class="m"></p>
   <button id="bStory">MODO HISTÓRIA</button><button data-run="Copa">COPA</button><button data-run="Sobrevivência">SOBREVIVÊNCIA</button><button data-run="Treino">TREINAMENTO</button><button id="bSolo">LUTA RÁPIDA (1 JOGADOR)</button><button id="bOnline">JOGAR ONLINE (2 JOGADORES)</button><button id="bDiff">DIFICULDADE: NORMAL</button><button id="bScen">CENÁRIO: ALEATÓRIO</button><button id="how">COMO JOGAR</button></div>
@@ -383,13 +383,14 @@ const papoF={
 'SD LUCAS PINHEIRO':['Pinheiro, ouvi uma pancada lá na pista.','Só uma, tenente?','Uma. Depois ficou tudo quieto.','Então a marreta funcionou, senhor!'],
 'SGT PARAGUAÇU':['Paraguaçu, quem botou a turma em silêncio?','Tenente, o velho homem voltou.','E precisou falar alguma coisa?','Só olhei, senhor.'],
 'CB DE OLIVEIRA':['De Oliveira, que negócio é esse na tua mão?','É o antídoto, tenente.','E o veneno do escorpião?','Pelo resultado, acho que troquei os frascos, senhor.'],
-'CB MARLLO':['Marllo, tu viu quem saiu no cavalo do 14?','Não tomei meu remédio… não tô bem hoje, senhor.','E o cavaleiro, Marllo?','Tenente, eu já tava vendo dois antes da fumaça!'],
+'CB MARLLO':['Marllo, tu não esqueceu nada hoje?','Esqueci, senhor…','O quê?','Não tomei meu remédio… não tô bem hoje, senhor!'],
 'SD KELVIN':['Kelvin, por que tu tá correndo desse jeito?','Tô no sanha, tenente!','Eu só ia perguntar as horas.','Já tô atrasado, senhor?'],
 'MOTO-TÁXI 0534':['Tem corrida pra pista?','Tem, chefe. Mas só levo um.','É só pra mim.','Ainda bem. O último queria levar a sela!'],
 'TEN FILIPE':['Filipe, tu também veio conferir a pista?','Vim. Agora quero ver quem vai conferir a gente.','Deu empate na conferência.','Na revanche a gente resolve.']
 };
 function falaF(a,b,pos=false){
  const o=a===lieutenant?b:a, f=papoF[D.F[o].name], k=pos?2:0;
+ if(D.F[o].name==='CB MARLLO')return pos?[]:f.map((line,i)=>[i%2?o:lieutenant,line]);
  return [[lieutenant,f[k]],[o,f[k+1]]]
 }
 function storyIntro(a,j,n,last){
