@@ -1,4 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ab .b{flex-direction:column;gap:3px;font-size:12px;text-shadow:0 1px 3px #000}
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Street Akva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0e0e16"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" sizes="32x32" type="image/png" href="./icons/akva-32.png">
+<link rel="icon" sizes="192x192" type="image/png" href="./icons/akva-192.png">
+<link rel="manifest" href="./manifest.webmanifest?v=33"><meta name="color-scheme" content="dark light">
+<title>Street Akva</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ab .b{flex-direction:column;gap:3px;font-size:12px;text-shadow:0 1px 3px #000}
 #ab .b::before{content:attr(data-letter);font:900 22px/1 system-ui;color:white}
 #ctl #sp{flex-direction:row;gap:9px}
 @media(max-width:420px){
@@ -20,16 +29,7 @@
 #stats30 p:last-child{font-size:12px;color:#b7c5dd}
 body #ov.tt #vMenu #how,body #ov.tt #vMenu #history30{grid-column:span 1;color:#ffdc69;background:#15192e;border:1px solid #ffc737}
 @media(orientation:landscape){body #ov.tt #vMenu #how,body #ov.tt #vMenu #history30{grid-column:span 2}}
-</style></head><body>
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Street Akva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0e0e16"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" sizes="180x180" href="./icons/akva-180.png">
-<link rel="icon" sizes="32x32" type="image/png" href="./icons/akva-32.png">
-<link rel="icon" sizes="192x192" type="image/png" href="./icons/akva-192.png">
-<link rel="manifest" href="./manifest.webmanifest"><meta name="color-scheme" content="dark light">
-<title>Street Akva</title>
+</style>
 <style>
 :root{--bg:#0e0e16;--fg:#fff;--btn:rgba(255,255,255,.18);--btn2:rgba(255,200,60,.35);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e16;--fg:#fff}}
@@ -98,7 +98,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <div id="ctl"><div class="pad" id="dp"><span></span><div class="b" data-k="up">▲</div><span></span><div class="b" data-k="left">◀</div><div class="b" data-k="down">▼</div><div class="b" data-k="right">▶</div></div>
 <div class="pad" id="ab"><div class="b" id="sp" data-k="sp" data-letter="L">ESPECIAL</div><div class="b" data-k="p" data-letter="J">SOCO</div><div class="b" data-k="k" data-letter="K">CHUTE</div></div></div>
 <button id="muteBtn" aria-label="Som">🔊</button>
-<button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V32</div>
+<button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V33</div>
 <div id="ov"><div class="card">
  <div id="vMenu"><h1>STREET AKVA</h1><p id="mMsg" class="m"></p>
   <button id="bStory">MODO HISTÓRIA</button><button data-run="Copa">COPA</button><button data-run="Sobrevivência">SOBREVIVÊNCIA</button><button data-run="Treino">TREINAMENTO</button><button id="bSolo">LUTA RÁPIDA (1 JOGADOR)</button><button id="bOnline">JOGAR ONLINE (2 JOGADORES)</button><button id="bDiff">DIFICULDADE: NORMAL</button><button id="bScen">CENÁRIO: ALEATÓRIO</button><button id="how">COMO JOGAR</button><button id="history30">ESTATÍSTICAS</button></div><div id="stats30"><div id="results30"></div><button id="back30">VOLTAR</button></div>
@@ -1638,5 +1638,3 @@ $('practice22').onclick=()=>{
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('guide'))showView('vMenu')});
 window.__dbg={get F1(){return F1},get F2(){return F2},get mode(){return mode},get net(){return net},get story(){return story},pick:pickFighter,startFight,keys,press,endRound,setT:v=>{ttT=v},setC:v=>{crT=v},get crEnd(){return crEnd},get horse(){return ttHorse},get hz(){return hz}};
 </script></body></html>
-
-</body></html>
