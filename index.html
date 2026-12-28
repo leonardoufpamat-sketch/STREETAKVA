@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-title" content="Street Akva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0e0e16"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" sizes="32x32" type="image/png" href="./icons/akva-32.png">
 <link rel="icon" sizes="192x192" type="image/png" href="./icons/akva-192.png">
-<link rel="manifest" href="./manifest.webmanifest?v=44"><meta name="color-scheme" content="dark light">
+<link rel="manifest" href="./manifest.webmanifest?v=45"><meta name="color-scheme" content="dark light">
 <title>Street Akva</title>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ab .b{flex-direction:column;gap:3px;font-size:12px;text-shadow:0 1px 3px #000}
 #ab .b::before{content:attr(data-letter);font:900 22px/1 system-ui;color:white}
@@ -113,7 +113,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 #vKinds .m,#vTeam .m{margin:5px 0;font-size:13px}#vTeam button,#vKinds button{padding:10px}
 #vTeam h2,#vKinds h2{color:#ffd34b}#code36{font-size:22px}
 @media(orientation:landscape){body #ov.tt #vMenu #history30{grid-column:span 1!important}}
-</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V44</div>
+</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V45</div>
 <div id="ov"><div class="card">
  <style>
 #ov.tt .card{width:min(760px,100%);background:linear-gradient(160deg,#11172bf5,#060917f7);border:1px solid #7e91bd6b;box-shadow:0 8px 32px #04040dad;padding:9px;border-radius:18px}
@@ -1845,9 +1845,13 @@ function netBar38(){
  if(!net.on||T?.offline||mode!=='fight'||rush37||vs||T?.start>65)return;
  const r=T?(T.seat?T.links[1]:T.links.filter(Boolean).sort((a,b)=>b.ms-a.ms)[0]):RM;
  const ms=r?.ms;
+ if(T?.kind==='four'&&!T.seat){
+  T.links.forEach((l,i)=>{if(l?.live)txt('J'+(i+1)+(l.relay?' VIA RELAY ':' DIRETO ')+(l.ms==null?'…':l.ms+' ms'),148+152*(i-1),77,10,l.ms>200?'#ff9882':l.ms>115?'#ffd452':'#77ffb9')});
+  return
+ }
  const w=!!T?77:57;
  const s=Date.now()-(r?.last||Date.now())>2600?'RECONECTANDO':ms==null?'ONLINE':ms+' ms';
- txt(s,300,w,10,s==='RECONECTANDO'||ms>260?'#ff9882':ms>125?'#ffd452':'#77ffb9');
+ txt(T?.kind==='four'&&ms!=null?(r.relay?'VIA RELAY · ':'DIRETO · ')+s:s,300,w,10,s==='RECONECTANDO'||ms>260?'#ff9882':ms>125?'#ffd452':'#77ffb9');
 }
 function dropView38(r){
  if(!r||r.dead)return;r.dead=true;viewers38.delete(r);clearInterval(r.clock);r.broker?.close();r.conn?.close();r.peer?.destroy();
@@ -2320,6 +2324,7 @@ function open36(kind,code=''){
 function error36(t,m){if(T!==t)return;open36(t.kind);$('status36').textContent=m}
 function send36(r,p){
  if(!r)return;
+ if(r.team?.kind==='four'&&p.hello)p={...p,fast45:true};
  if(r.relay){r.forward(p);return}
  if(r.conn.open&&(!p.state||r.conn.dataChannel.bufferedAmount<24000))r.conn.send(JSON.stringify(p))
 }
@@ -2336,6 +2341,12 @@ function wireTeam(t,c,id){
   let p;try{p=JSON.parse(raw)}catch{return}
   if(!p||typeof p!=='object')return;
   r.last=Date.now();
+  if(p.fast45===true&&t.kind==='four')r.fast45=true;
+  if(r.live&&Number.isSafeInteger(p.probe))send36(r,{echo:p.probe});
+  if(r.live&&p.echo&&p.echo===r.probe45){
+   const ms=Math.max(0,Date.now()-p.echo);
+   r.ms=r.ms==null?ms:Math.round(.65*r.ms+.35*ms);r.probe45=0
+  }
   if(p.hello===34&&!r.live){
    r.live=true;send36(r,{hello:34});
    if(!t.seat){
@@ -2349,7 +2360,21 @@ function wireTeam(t,c,id){
    if(Number.isInteger(p.seat)&&p.seat>0&&p.seat<4){t.seat=p.seat;status36(p.count)}
    if(p.choose>t.epoch)choose36(p.choose);
    if(p.epoch!==t.epoch||!t.epoch)return;
-   if(p.state)accept36(p.state);
+   if(p.state){
+    if(t.kind==='four'&&Number.isSafeInteger(p.seq45)){
+     if(p.seq45<=(t.seen45||0))return;
+     t.seen45=p.seq45;
+     const a=p.state;
+     if(Array.isArray(a)){
+      if(a.length!==10||!Array.isArray(a[6])||a[6].length!==4||!a[6].every(row=>Array.isArray(row)&&(row.length===13||row.length===props36.length)))return;
+      const ack=[0,0,0,0];ack[t.seat]=a[5];
+      const state={ids:a[0],b:a[1],time:a[2],start:a[3],burst:a[4],ack,
+       f:a[6].map(row=>row.concat(Array(props36.length-row.length).fill(0))),sh:a[7],stats:a[8]||t.members.map(f=>f.stats38),result:null,a:[0,1],cd:[0,0],charge:null,won:[],interval45:a[9]};
+      if(mode==='fight'&&!rush37){t.pending45=state;return}
+      accept36(state)
+     }else{t.pending45=null;accept36(a)}
+    }else accept36(p.state)
+   }
    if(p.retry&&mode==='select'){t.mine=[];t.warn=true}
   }else if(p.epoch===t.epoch&&t.epoch){
    if(mode==='select'&&Array.isArray(p.pick)&&!t.choices[id]&&p.pick.length===(t.four?1:2)&&p.pick.every(valid36)&&new Set(p.pick).size===p.pick.length)lock36(id,p.pick);
@@ -2393,11 +2418,11 @@ function join36(host){
   for(const r of t.links)if(r){
    if(Date.now()-r.last>(r.live?13000:24000))return error36(t,'Conexão perdida. Crie outra sala.');
    if(!r.live&&r.forward)r.forward({hello:34});
-   else send36(r,r.live?{probe:Date.now()}:{hello:34})
+   else send36(r,r.live?{probe:r.probe45=Date.now(),fast45:t.kind==='four'}:{hello:34})
   }
  },900)
 }
-function choose36(epoch){resetFilm38();T.won=[];T.champ=null;reset37();
+function choose36(epoch){T.pending45=null;T.seen45=0;resetFilm38();T.won=[];T.champ=null;reset37();
  const t=T;t.epoch=epoch||t.epoch+1;t.mine=[];t.choices=[];t.warn=false;t.history=[];t.frame=0;t.frames.fill(0);t.mask.fill(0);t.pulse.fill(0);t.members=[];t.last=-1;t.swap=0;
  t.links.forEach(r=>r.swap=0);
  net.on=true;net.role='team';net.pick=null;paused=false;mode='select';F1=F2=null;shots=[];msgT=0;showView(null);
@@ -2455,11 +2480,12 @@ function input36(force){
  const t=T,j=t.seat;
  const v=paused?0:(keys.left?1:0)|(keys.right?2:0)|(keys.up?4:0)|(keys.down?8:0)|(keys.p?16:0)|(keys.k?32:0)|(keys.sp?64:0);
  t.pulse[j]|=(~t.mask[j])&v&124;t.mask[j]=v;
- if(j&&(force||v!==t.last||t.frame%8===0)){t.last=v;send36(t.links[1],{epoch:t.epoch,frame:t.frame,mask:v,swap:t.swap})}
+ if(j&&(v!==t.last||t.swap!==t.lastSwap45||(!force&&t.frame%8===0))){t.lastSwap45=t.swap;t.last=v;send36(t.links[1],{epoch:t.epoch,frame:t.frame,mask:v,swap:t.swap})}
 }
 function fight36(){
  const t=T;
  if(paused&&t.offline)return;
+ if(t.pending45){const state=t.pending45;t.pending45=null;accept36(state)}
  t.frame++;tick++;
  if(t.cup&&mode==='over'&&t.champ==null&&!t.seat&&++t.hold>=165){next38(t);return}
  if(mode==='fight'&&(!t.cup||t.active.includes(t.seat)))input36(false);
@@ -2468,7 +2494,8 @@ function fight36(){
    const f=me36(),mask=t.mask[t.seat]|t.pulse[t.seat];t.pulse[t.seat]=0;
    t.history.push([t.frame,f.slot,mask]);if(t.history.length>45)t.history.shift();
    preview36(f,mask);
-   for(const o of field36())if(o!==f&&o.tx!=null){o.x+=(o.tx-o.x)*.6;o.y+=(o.ty-o.y)*.6}
+   for(const o of field36())if(o!==f&&o.tx!=null){const k=o.blend45>0?1/o.blend45--:.6;o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;
+    if(t.kind==='four'&&o.anim45>0){o.anim45--;if(o.act==='walk')o.wt++;else if(['kick','punch','special','grip40','held40','land40'].includes(o.act))o.t++}}
    shots.forEach(s=>s.x+=s.vx)
   }
   return
@@ -2510,13 +2537,34 @@ function fight36(){
    }
   }
  }
- if(!t.offline&&++t.steps%(mode==='over'?25:4)===0)broadcast36()
+ if(!t.offline&&++t.steps%(mode==='over'?25:t.kind==='four'?1:4)===0)broadcast36(true)
 }
 const props36='x y face hp pw act t crouch wt win kt alt vy airX stun fc lt ld pl pr dsh dd inv'.split(' ');
-function broadcast36(){
+function broadcast36(periodic=false){
  const t=T;
- all36({epoch:t.epoch,state:{stats:t.members.map(f=>f.stats38),burst:t.burst,won:t.won,champ:t.champ,charge:rush37,ids:t.ids,b:bgIdx,a:t.active,cd:t.cd,time:t.time,start:t.start,result:t.result,ack:t.frames,
- f:t.members.map(f=>props36.map(k=>typeof f[k]==='number'?Math.round(f[k]*100)/100:f[k]??0)),sh:shots.map(s=>[s.x,s.y,s.vx,s.col])}})
+ const now=performance.now();
+ if(periodic&&t.kind==='four'&&mode==='fight'&&!rush37&&!t.links.some(l=>l?.live&&
+  (l.fast45?l.wasCharge45||now>=(l.due45||0):t.steps%4===0)))return;
+ const packet={epoch:t.epoch,state:{stats:t.members.map(f=>f.stats38),burst:t.burst,won:t.won,champ:t.champ,charge:rush37,ids:t.ids,b:bgIdx,a:t.active,cd:t.cd,time:t.time,start:t.start,result:t.result,ack:t.frames,
+ f:t.members.map(f=>props36.map(k=>typeof f[k]==='number'?Math.round(f[k]*100)/100:f[k]??0)),sh:shots.map(s=>[s.x,s.y,s.vx,s.col])}};
+ if(t.kind!=='four')return all36(packet);
+ const s=packet.state,seq45=t.seq45=(t.seq45||0)+1;
+ t.links.forEach((link,id)=>{
+  if(!link?.live)return;
+  const normal=periodic&&mode==='fight'&&!rush37&&!link.wasCharge45;
+  link.wasCharge45=!!rush37;
+  if(!link.fast45){if(!normal||t.steps%4===0)send36(link,packet);return}
+  if(!normal){send36(link,{...packet,seq45});return}
+  const backlog=link.relay?link.broker?.ws?.bufferedAmount:link.conn.dataChannel?.bufferedAmount;
+  const interval=link.ms>220?4:link.ms>120||link.relay?3:2;
+  if(backlog>1400||now<(link.due45||0))return;
+  const period=interval*1000/60;
+  link.due45=Math.max(now-6,link.due45||0)+period;
+  const stats=!link.stats45||now-link.stats45>=1000;
+  if(stats)link.stats45=now;
+  send36(link,{epoch:t.epoch,seq45,state:[s.ids,s.b,s.time,s.start,s.burst,s.ack[id],
+   s.f.map((row,j)=>j===id?row:row.slice(0,13)),s.sh,stats?s.stats:null,interval]})
+ })
 }
 function preview36(f,mask){
  const o=foe36(f);if(!f.hp||!o||f.stun||f.act==='hit')return;
@@ -2537,6 +2585,7 @@ function accept36(s){
   f.stats38=s.stats?.[i]||undefined;const x=f.x,y=f.y;
   remoteThrow40(f,s.f[i][5],s.f[i][6]);props36.forEach((k,n)=>f[k]=s.f[i][n]);
   f.tx=f.x;f.ty=f.y;
+  f.blend45=f.anim45=[2,3,4].includes(s.interval45)?s.interval45:0;
   if(!locked40(f)&&f.act!=='land40'&&f!==me36()&&mode==='fight'&&Math.abs(f.x-x)<45){f.x=x;f.y=y}
  });
  sync37(s.charge);if(rush37){t.history=[];return}
@@ -2636,13 +2685,15 @@ async function relay34(r,c,receive){
  if(stale()||live()){broker.close();return}
  r.broker=broker;
  const topic='streetakva/v34/'+meta.slice(0,32)+'/',host=r.viewer?!r.client:r.team?!r.team.seat:net.role==='host';
- let sent=0,seen=0,queue=Promise.resolve();
+ let sent=0,seen=0,queue=Promise.resolve(),latest45=0;
  r.forward=p=>{
   const iv=crypto.getRandomValues(new Uint8Array(12)),raw=enc8(JSON.stringify([++sent,host,p]));
+  const compact=Array.isArray(p.state)&&p.seq45;
+  if(compact)latest45=compact;
   queue=queue.then(async()=>{
-   if(stale())return;
+   if(stale()||compact&&compact!==latest45)return;
    const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,raw);
-   if(broker.ws.bufferedAmount>32000&&p.state)return;broker.pub(topic+(host?'a':'b'),btoa(String.fromCharCode(...iv,...new Uint8Array(data))))
+   if(broker.ws.bufferedAmount>(compact?1800:32000)&&p.state)return;broker.pub(topic+(host?'a':'b'),btoa(String.fromCharCode(...iv,...new Uint8Array(data))))
   }).catch(()=>{})
  };
  broker.onmsg=async(_,s)=>{
