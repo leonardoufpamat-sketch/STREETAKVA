@@ -113,7 +113,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 #vKinds .m,#vTeam .m{margin:5px 0;font-size:13px}#vTeam button,#vKinds button{padding:10px}
 #vTeam h2,#vKinds h2{color:#ffd34b}#code36{font-size:22px}
 @media(orientation:landscape){body #ov.tt #vMenu #history30{grid-column:span 1!important}}
-</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V41</div>
+</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V42</div>
 <div id="ov"><div class="card">
  <style>
 #ov.tt .card{width:min(760px,100%);background:linear-gradient(160deg,#11172bf5,#060917f7);border:1px solid #7e91bd6b;box-shadow:0 8px 32px #04040dad;padding:9px;border-radius:18px}
@@ -2129,35 +2129,47 @@ function judoTick40(list){
 }
 // Shoulder bounds, neckline and belt in a 150-unit reference pose.
 const fit41=[[-13,17,25,66],[-12,15,23,66],[-22,13,28,73],[-16,13,23,68],[-19,14,23,66],[-13,15,29,76],[-14,16,22,62],[-16,10,24,63],[-20,15,21,65],[-17,12,24,70],[-14,12,23,67],[-17,11,25,72],[-12,15,24,65],[-17,16,24,72],[-15,10,24,66]];
-function arm41(i,x,y,u,v,near,open){
- const dx=u-x,dy=v-y,L=Math.hypot(dx,dy)||1;
- const flex=Math.sqrt(Math.max(0,24*24-L*L/4))*(near?1:-.7)*(dx<0?-1:1);
- const ex=(x+u)/2-dy/L*flex,ey=(y+v)/2+dx/L*flex;
- const skin=i===8?'#bc642e':'#e99a5c',dark='#150f15',shirt=[0,8,12].includes(i)?'#242126':i===7?'#637ca1':i===13?'#81786a':'#665e60';
- const glove=i===6||i===13;
- ctx.save();ctx.lineCap='round';
- function part(a,b,c,d,w,col,pattern){
-  ctx.save();ctx.translate(a,b);ctx.rotate(Math.atan2(d-b,c-a));
-  const len=Math.hypot(c-a,d-b);
-  function line(color,width,p,q,z=0){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(p,z);ctx.lineTo(q,z);ctx.stroke()}
-  line(dark,w+2.4,0,len);
-  const g=ctx.createLinearGradient(0,-w/2,0,w/2);
-  for(const [p,k] of [[0,'#ffffff54'],[.38,'#fff0'],[1,'#10061899']])g.addColorStop(p,k);
-  line(col,w,0,len);
-  if(pattern)for(let j=0;j<3;j++)line(j===1?'#a99a92':'#302b31',w*.35,len*j*.33,len*(j+.5)*.33,j%2?2:-2);
-  line(g,w,0,len);ctx.restore()
+// Original art landmarks in the 150-high pose. Guard shoulder/elbow, then striking shoulder/elbow/knuckles.
+const limbs42=[
+ [-13,34,-20,53, 3,35,30,45,50,32,8],
+ [-10,29,-16,47, 17,35,37,32,62,31,8],
+ [-17,39,-9,59, 13,35,24,35,42,33,10],
+ [-13,31,-18,49, 6,32,27,29,49,27,7],
+ [-18,33,-27,47, 13,30,21,29,33,29,9],
+ [-12,40,-18,59, 13,42,29,39,47,39,7],
+ [-14,32,-23,49, 14,33,26,49,40,27,8],
+ [-16,31,-29,45, 5,28,21,27,43,25,7],
+ [-15,29,-26,46, 15,27,31,22,50,19,9],
+ [-20,35,-29,47, 8,29,29,28,59,25,8],
+ [-16,32,-23,45, -5,32,22,31,46,26,7],
+ [-18,33,-30,48, 9,28,27,26,56,25,8],
+ [-15,34,-19,48, 8,30,29,26,54,24,7],
+ [-16,32,-26,47, 8,30,27,27,53,24,8],
+ [-24,34,-21,49, 11,31,31,30,55,28,7]
+];
+function arm42(f,x,y,u,v,near,t){
+ const [ax,ay,bx,by,sx,sy,ex,ey,kx,ky,r]=limbs42[f.i];
+ const guard=poseInfo(f,f.d.act.idle??0),punch=poseInfo(f,f.d.act.punch);
+ const dx=u-x,dy=v-y,L=Math.max(.01,Math.hypot(dx,dy));
+ const reach=Math.min(53,L),theta=Math.atan2(dy,dx);
+ const bend=Math.acos(Math.min(1,reach/48))*(near?1:-.52)*(1-2*ease40((t-17)/8));
+ const mid=Math.min(26.5,reach/(2*Math.max(.15,Math.cos(bend))));
+ const jointX=x+mid*Math.cos(theta+bend),jointY=y+mid*Math.sin(theta+bend);
+ function cut(m,a,b,c,d,x0,y0,x1,y1,radius,hand){
+  const len=Math.hypot(c-a,d-b),size=Math.hypot(x1-x0,y1-y0);
+  ctx.save();ctx.translate(x0,y0);ctx.rotate(Math.atan2(y1-y0,x1-x0));
+  ctx.scale(size/len,1);
+  const pad=hand?Math.min(5,len*.25):Math.min(radius,len*.38);
+  ctx.beginPath();ctx.roundRect(-pad,-radius,len+pad+(hand?Math.min(8,len*.35):4),2*radius,hand?5:radius);ctx.clip();
+  ctx.rotate(-Math.atan2(d-b,c-a));ctx.translate(-a,-b);
+  const z=150/m.height;
+  ctx.drawImage(m.c,-m.w*z/2,-m.top*z,m.w*z,m.c.height*z);ctx.restore()
  }
- const camo=![0,7,8,9,12].includes(i),bare=[0,1,7,9,12].includes(i);
- part(x,y,ex,ey,14,shirt,camo);
- if(bare)part(x*.48+ex*.52,y*.48+ey*.52,ex,ey,12,skin,false);
- part(ex,ey,u,v,11,bare?skin:shirt,!bare&&camo);
- ctx.translate(u,v);ctx.rotate(Math.atan2(v-ey,u-ex));
- ctx.fillStyle=glove?'#312c30':skin;ctx.strokeStyle=dark;ctx.lineWidth=1.3;
- ctx.beginPath();ctx.roundRect(-3,-5,10,10,3);ctx.fill();ctx.stroke();
- for(let j=0;j<4;j++){
-  ctx.beginPath();ctx.roundRect(2,-5+j*2.5,5+open*(6-Math.abs(1-j)),2.6,1);ctx.fill();ctx.lineWidth=.58;ctx.stroke()
- }
- ctx.beginPath();ctx.ellipse(2,-4,4,2,-.38,0,7);ctx.fill();ctx.stroke();ctx.restore()
+ if((near&&![7,8,9,12].includes(f.i))||[2,4,6].includes(f.i))cut(guard,ax,ay,bx,by,x,y,jointX,jointY,r+1,false);
+ else cut(punch,sx,sy,ex,ey,x,y,jointX,jointY,r,false);
+ const hx=x+dx*reach/L,hy=y+dy*reach/L;
+ if(f.i===4)cut(guard,25,47,31,30,jointX,jointY,hx,hy,7,true);
+ else cut(punch,ex,ey,kx,ky,jointX,jointY,hx,hy,r,true)
 }
 function throw41(f){
  const t=f.t,d=f.face,m=poseInfo(f,f.d.act.idle??0),s=m.height*(f.d===filipe?.93:1)/150;
@@ -2165,22 +2177,33 @@ function throw41(f){
  const dip=ease40((t-9)/13)-ease40((t-22)/10),bow=ease40((t-25)/14)-ease40((t-40)/10);
  const angle=.19*ease40(t/9)-.86*bow-.32*ease40((t-18)/8);
  const hip=-(150-belt)+21*dip+8*bow;
- const keys=[[0,17,-108,18,-119],[6,38,-112,31,-98],[15,30,-105,22,-95],[21,15,-100,25,-114],[26,2,-125,19,-132],[31,-26,-139,-4,-144],[35,-53,-133,-30,-140],[40,-82,-91,-70,-110],[44,-69,-76,-57,-84],[48,-29,-106,-24,-119]];
+ const keys=[[0,17,-108,18,-119],[6,39,-105,29,-117],[15,31,-97,24,-113],[21,15,-100,25,-114],[26,2,-125,19,-132],[31,-26,-139,-4,-144],[35,-53,-133,-30,-140],[40,-82,-91,-70,-110],[44,-69,-76,-57,-84],[48,-29,-106,-24,-119]];
  const j=keys.findIndex(k=>k[0]>t),a=keys[j-1],b=keys[j],p=ease40((t-a[0])/(b[0]-a[0]));
  const at=k=>(a[k]+p*(b[k]-a[k]))*(1+(.89/s-1)*ease40((t-14)/11)*(1-ease40((t-35)/7)));
  ctx.save();ctx.translate(f.x,GY);ctx.scale(d*s,s);
  ctx.fillStyle='#0b06175c';ctx.beginPath();ctx.ellipse(0,2,31,5,0,0,7);ctx.fill();
  function arm(near){
   const x=(near?l+4:r-4)*turn,y=neck+8-belt,k=near?1:3;
-  arm41(f.i,x*Math.cos(angle)-y*Math.sin(angle),hip+x*Math.sin(angle)+y*Math.cos(angle),at(k),at(k+1),near,ease40((t-34)/4)-ease40((t-43)/4))
+  arm42(f,x*Math.cos(angle)-y*Math.sin(angle),hip+x*Math.sin(angle)+y*Math.cos(angle),at(k),at(k+1),near,t)
  }
  arm(false);
  const w=m.w*150/m.height;
  function body(){ctx.drawImage(m.c,-w/2,-m.top*150/m.height,w,m.c.height*150/m.height)}
  ctx.save();ctx.scale(1,-hip/(150-belt));ctx.translate(0,-150);
- ctx.beginPath();ctx.rect(-100,belt-2,200,152-belt);ctx.clip();body();ctx.restore();
+ ctx.beginPath();if(f.i===13){
+  ctx.moveTo(-100,belt-2);ctx.lineTo(14,belt-2);ctx.lineTo(14,82);ctx.lineTo(100,91);ctx.lineTo(100,151);ctx.lineTo(-100,151)
+ }else ctx.rect(-100,belt-2,200,152-belt);ctx.clip();body();ctx.restore();
  ctx.save();ctx.translate(0,hip);ctx.rotate(angle);ctx.scale(turn,1);ctx.translate(0,-belt);
- ctx.beginPath();ctx.moveTo(-26,-1);ctx.lineTo(26,-1);ctx.lineTo(26,neck-5);ctx.lineTo(r,neck);ctx.lineTo(r,belt+3);ctx.lineTo(l,belt+3);ctx.lineTo(l,neck);ctx.lineTo(-26,neck-5);ctx.closePath();ctx.clip();body();if([0,2,6,9].includes(f.i)){ctx.fillStyle="#211e22";ctx.fillRect(l+1,neck+12,r-l-2,19);ctx.fillStyle="#39363a";for(let z=0;z<3;z++)ctx.fillRect(l,neck+14+z*5,r-l,2)}ctx.restore();
+ ctx.beginPath();ctx.moveTo(-26,-1);ctx.lineTo(26,-1);ctx.lineTo(f.i===12?9:26,neck-5);ctx.lineTo(r,neck);ctx.lineTo(r,belt+3);ctx.lineTo(l,belt+3);ctx.lineTo(l,f.i===10?36:neck);if(f.i===10)ctx.lineTo(-5,24);ctx.lineTo(f.i===10?-7:-26,neck-5);ctx.closePath();ctx.clip();body();const patches=[[0,31,10,11,-15,42,24,17],null,[-15,65,20,6,-22,37,35,28],null,null,null,[-9,49,17,8,-14,37,22,12],null,null,[-9,43,15,9,-17,32,19,13],[-7,42,15,12,-14,22,11,14],null,[-9,44,19,14,-12,24,27,14]];
+ const patch=patches[f.i];
+ if(patch){
+  const [x0,y0,sw,sh,x1,y1,dw,dh]=patch,z=m.height/150;
+  if(f.i===2){
+   const chest=poseInfo(f,f.d.act.punch),q=chest.height/150;
+   ctx.drawImage(chest.c,chest.w/2-16*q,chest.top+50*q,16*q,15*q,l,neck+9,r-l,28)
+  }else ctx.drawImage(m.c,m.w/2+x0*z,m.top+y0*z,sw*z,sh*z,x1,y1,dw,dh)
+ }
+ ctx.restore();
  arm(true);ctx.restore()
 }
 
