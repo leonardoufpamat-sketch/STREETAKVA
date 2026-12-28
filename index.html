@@ -113,7 +113,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 #vKinds .m,#vTeam .m{margin:5px 0;font-size:13px}#vTeam button,#vKinds button{padding:10px}
 #vTeam h2,#vKinds h2{color:#ffd34b}#code36{font-size:22px}
 @media(orientation:landscape){body #ov.tt #vMenu #history30{grid-column:span 1!important}}
-</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V45</div>
+</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V46</div>
 <div id="ov"><div class="card">
  <style>
 #ov.tt .card{width:min(760px,100%);background:linear-gradient(160deg,#11172bf5,#060917f7);border:1px solid #7e91bd6b;box-shadow:0 8px 32px #04040dad;padding:9px;border-radius:18px}
@@ -165,10 +165,11 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <button data-run="Copa">Copa</button><button data-run="Sobrevivência">Sobrevivência</button>
 <button data-team="cpu">Duplas contra a máquina<small>Escolha dois lutadores e alterne entre eles.</small></button></section></div>
 <div class="nav39" id="online39"><header><button data-page="vMenu"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Voltar</button><h2>ONLINE</h2></header><section>
+<button id="arena46">2 × 2 no servidor<small>4 jogadores • sala única, sem código</small></button>
 <button id="bOnline">Duelo 1 × 1<small>2 jogadores</small></button>
 <button id="cup38">Campeonato<small>4 jogadores • eliminatórias</small></button>
 <button data-team="tag">Duplas com troca<small>2 jogadores • um por dupla</small></button>
-<button data-team="four">Duplas simultâneas<small>4 jogadores na arena</small></button>
+<button data-team="four">Duplas simultâneas<small>4 jogadores • sala por código</small></button>
 <button id="spectate38">Assistir ao vivo<small>Entre como espectador com o código da sala.</small></button>
 </section></div>
 <div class="nav39" id="learn39"><header><button data-page="vMenu"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Voltar</button><h2>TREINO</h2></header><section>
@@ -2641,6 +2642,8 @@ function ui36(){
  if(t.cup&&mode==='fight'&&(!t.active.includes(t.seat)||t.start>65))$('ctl').style.visibility='hidden';if(mode==='over'&&!play38)$('menuBtn').style.display='block'
 }
 
+$('arena46').onclick=()=>{ $('arena46').querySelector('small').textContent='Abrindo a sala… Pode levar um minuto.'; location.assign('https://street-akva-2x2.onrender.com/') };
+addEventListener('pageshow',()=>{ $('arena46').querySelector('small').textContent='4 jogadores • sala única, sem código' });
 for(const b of document.querySelectorAll('[data-team]'))b.onclick=()=>open36(b.dataset.team);
 $('create36').onclick=()=>join36(true);$('enter36').onclick=()=>join36(false);
 $('back36').onclick=()=>{netClose();showView('online39')};
