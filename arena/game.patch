@@ -1,0 +1,126 @@
+--- index.html
++++ index.html
+@@ -8 +8 @@
+-<link rel="manifest" href="./manifest.webmanifest?v=45"><meta name="color-scheme" content="dark light">
++<meta name="color-scheme" content="dark light">
+@@ -98 +98 @@
+-</style><script defer src="./peerjs.min.js"></script><style>body.charge37 #ctl,body.charge37 #tag36{opacity:0;pointer-events:none}body.charge37 #ctl *{pointer-events:none!important}</style></head><body>
++</style><style>body.charge37 #ctl,body.charge37 #tag36{opacity:0;pointer-events:none}body.charge37 #ctl *{pointer-events:none!important}</style></head><body>
+@@ -385 +385 @@
+-if(T&&mode==='fight')return;if(T&&mode==='over'){if(T.seat)send36(T.links[1],{again:true,epoch:T.epoch});else choose36();return}if(mode==='prologue'){advance16(x>490&&y<60);return}
++if(T&&T.pcHost)return;if(T&&mode==='fight')return;if(T&&mode==='over'){if(T.pcGuest)send36(T.links[1],{again:true,epoch:T.epoch});else choose36();return}if(mode==='prologue'){advance16(x>490&&y<60);return}
+@@ -1628 +1628 @@
+- if(checking44||!['title','menu'].includes(mode)||net.on||T||document.hidden||
++ if(location.pathname.endsWith('/')||checking44||!['title','menu'].includes(mode)||net.on||T||document.hidden||
+@@ -1642 +1642 @@
+-document.addEventListener('visibilitychange',checkVersion44);
++
+@@ -1645 +1645 @@
+- if(!cfg38.low||t-lastPaint38>=32){
++ if(!T?.pcHost&&(!cfg38.low||t-lastPaint38>=32)){
+@@ -1658 +1658 @@
+- const invite36=location.hash.match(/^#(tag|four|cup)=([0-9]{6})$/);if(invite36)open36(invite36[1],invite36[2]);
++ startPC();const invite36=location.hash.match(/^#(tag|four|cup)=([0-9]{6})$/);if(invite36)open36(invite36[1],invite36[2]);
+@@ -1846 +1846 @@
+- const r=T?(T.seat?T.links[1]:T.links.filter(Boolean).sort((a,b)=>b.ms-a.ms)[0]):RM;
++ const r=T?(T.pcGuest?T.links[1]:T.links.filter(Boolean).sort((a,b)=>b.ms-a.ms)[0]):RM;
+@@ -1848,2 +1848,2 @@
+- if(T?.kind==='four'&&!T.seat){
+-  T.links.forEach((l,i)=>{if(l?.live)txt('J'+(i+1)+(l.relay?' VIA RELAY ':' DIRETO ')+(l.ms==null?'…':l.ms+' ms'),148+152*(i-1),77,10,l.ms>200?'#ff9882':l.ms>115?'#ffd452':'#77ffb9')});
++ if(T?.kind==='four'&&T.pcHost){
++  T.links.forEach((l,i)=>{if(l?.live)txt('J'+(i+1)+(l.relay?' VIA RELAY ':' PC ')+(l.ms==null?'…':l.ms+' ms'),78+148*i,77,10,l.ms>200?'#ff9882':l.ms>115?'#ffd452':'#77ffb9')});
+@@ -1854 +1854 @@
+- txt(T?.kind==='four'&&ms!=null?(r.relay?'VIA RELAY · ':'DIRETO · ')+s:s,300,w,10,s==='RECONECTANDO'||ms>260?'#ff9882':ms>125?'#ffd452':'#77ffb9');
++ txt(T?.kind==='four'&&ms!=null?(r.relay?'VIA RELAY · ':'PC · ')+s:s,300,w,10,s==='RECONECTANDO'||ms>260?'#ff9882':ms>125?'#ffd452':'#77ffb9');
+@@ -1935 +1935 @@
+-  if(T.seat){send36(T.links[1],{epoch:T.epoch,rematch:true});return}
++  if(T.pcGuest){send36(T.links[1],{epoch:T.epoch,rematch:true});return}
+@@ -1944 +1944 @@
+- if(t.seat){send36(t.links[1],{epoch:t.epoch,duo:true});return}
++ if(t.pcGuest){send36(t.links[1],{epoch:t.epoch,duo:true});return}
+@@ -1990 +1990 @@
+- if(T?.seat||net.role==="guest")ask37(f);else launch37(f)
++ if(T?.pcGuest||net.role==="guest")ask37(f);else launch37(f)
+@@ -2008 +2008 @@
+- const r=rush37,f=roster37()[r.id],guest=T?T.seat:net.role==='guest';
++ const r=rush37,f=roster37()[r.id],guest=T?T.pcGuest:net.role==='guest';
+@@ -2335,0 +2336,38 @@
++function startPC(){
++ const host=location.hash==='#central';
++
++ open36('four');const t=T;t.pcHost=host;t.pcGuest=!host;t.code='PC';
++ $('title36').textContent=host?'CENTRAL 2 × 2':'STREET AKVA • 2 × 2';
++ $('info36').textContent=host?'Deixe esta janela visível.':'J1 + J3 contra J2 + J4';
++ $('form36').hidden=true;$('status36').textContent='Conectando…';
++ const ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+location.pathname+'ws');
++ function attach(j){
++  const ev={};
++  const c={open:true,dataChannel:ws,on:(k,fn)=>ev[k]=fn,close:()=>ws.close(),send:raw=>{
++   if(ws.readyState===1)ws.send((host?String(j):'')+raw)
++  }};
++  wireTeam(t,c,j);c.rx=ev.data;
++  if(!host)ev.open()
++ }
++ ws.onmessage=e=>{
++  if(T!==t)return;
++  const data=e.data;
++  if(host){
++   const j=+data[0];
++   if(data.slice(1)==='JOIN'){attach(j);return}
++   t.links[j]?.conn.rx(data.slice(1))
++  }else if(data.startsWith('SEAT')){
++   t.seat=+data[4];attach(1)
++  }else t.links[1]?.conn.rx(data)
++ };
++ ws.onclose=e=>{
++  clearInterval(t.clock);
++  if(host){setTimeout(()=>location.reload(),1400);return}
++  const m=document.createElement('div');m.style='position:fixed;inset:0;display:grid;place-content:center;background:#0c101d;color:white;z-index:999999;text-align:center;font:bold 19px system-ui;padding:24px';
++  m.textContent=(e.code===4001?'Sala cheia.':e.code===4002?'Servidor iniciando.':'Conexão encerrada.')+' Toque para entrar de novo.';
++  m.onclick=()=>location.reload();document.body.append(m)
++ };
++ t.clock=setInterval(()=>{for(const r of t.links)if(r?.live)send36(r,{probe:r.probe45=Date.now()})},1000);
++ if(host){document.getElementById('ctl').style.display='none';document.body.style.pointerEvents='none'}
++}
++
+@@ -2337 +2375 @@
+- if(!id||t.links[id]||T!==t||t.epoch){c.close();return}
++ if(id==null||t.links[id]||T!==t||t.epoch){c.close();return}
+@@ -2352,2 +2390,2 @@
+-   if(!t.seat){
+-    const count=1+t.links.filter(l=>l?.live).length;
++   if(!t.pcGuest){
++    const count=t.links.filter(l=>l?.live).length;
+@@ -2359 +2397 @@
+-  if(t.seat){
++  if(t.pcGuest){
+@@ -2396 +2434 @@
+- setTimeout(()=>{if(T===t&&!r.live)relay34(r,c,receive).catch(()=>{})},4000)
++ setTimeout(()=>{if(T===t&&!r.live&&!t.pcHost&&!t.pcGuest)relay34(r,c,receive).catch(()=>{})},4000)
+@@ -2429 +2467 @@
+- if(!t.seat)all36({choose:t.epoch})
++ if(!t.pcGuest)all36({choose:t.epoch})
+@@ -2433 +2471 @@
+- if(t.warn)return 'Seu parceiro já escolheu esse lutador. Escolha outro.';
++ if(t.pcHost)return 'Escolham os lutadores nos celulares';if(t.warn)return 'Seu parceiro já escolheu esse lutador. Escolha outro.';
+@@ -2437 +2475 @@
+- const t=T;if(t.mine.includes(i)||t.mine.length>=(t.four?1:2))return;
++ const t=T;if(t.pcHost||t.mine.includes(i)||t.mine.length>=(t.four?1:2))return;
+@@ -2440 +2478 @@
+- if(t.seat)send36(t.links[1],{epoch:t.epoch,pick:t.mine});else lock36(0,t.mine)
++ if(t.pcGuest)send36(t.links[1],{epoch:t.epoch,pick:t.mine});else lock36(0,t.mine)
+@@ -2445 +2483 @@
+-  if(id)send36(t.links[id],{epoch:t.epoch,retry:true});else{t.mine=[];t.warn=true}return
++  if(id!=null)send36(t.links[id],{epoch:t.epoch,retry:true});else{t.mine=[];t.warn=true}return
+@@ -2480 +2518 @@
+- const t=T,j=t.seat;
++ const t=T,j=t.seat;if(t.pcHost)return;
+@@ -2483 +2521 @@
+- if(j&&(v!==t.last||t.swap!==t.lastSwap45||(!force&&t.frame%8===0))){t.lastSwap45=t.swap;t.last=v;send36(t.links[1],{epoch:t.epoch,frame:t.frame,mask:v,swap:t.swap})}
++ if(t.pcGuest&&(v!==t.last||t.swap!==t.lastSwap45||(!force&&t.frame%8===0))){t.lastSwap45=t.swap;t.last=v;send36(t.links[1],{epoch:t.epoch,frame:t.frame,mask:v,swap:t.swap})}
+@@ -2492 +2530 @@
+- if(t.seat){
++ if(t.pcGuest){
+@@ -2559 +2597 @@
+-  const interval=link.ms>220?4:link.ms>120||link.relay?3:2;
++  const interval=link.ms>220?4:link.ms>120?3:2;
