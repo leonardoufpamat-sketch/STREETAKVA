@@ -31,7 +31,7 @@
 +  T.links.forEach((l,i)=>{if(l?.live)txt('J'+(i+1)+(l.relay?' VIA RELAY ':' PC ')+(l.ms==null?'…':l.ms+' ms'),78+148*i,77,10,l.ms>200?'#ff9882':l.ms>115?'#ffd452':'#77ffb9')});
 @@ -1854 +1854 @@
 - txt(T?.kind==='four'&&ms!=null?(r.relay?'VIA RELAY · ':'DIRETO · ')+s:s,300,w,10,s==='RECONECTANDO'||ms>260?'#ff9882':ms>125?'#ffd452':'#77ffb9');
-+ txt(T?.kind==='four'&&ms!=null?(r.relay?'VIA RELAY · ':'PC · ')+s:s,300,w,10,s==='RECONECTANDO'||ms>260?'#ff9882':ms>125?'#ffd452':'#77ffb9');
++ txt(T?.kind==='four'&&ms!=null?(r.relay?'VIA RELAY · ':'ONLINE · ')+s:s,300,w,10,s==='RECONECTANDO'||ms>260?'#ff9882':ms>125?'#ffd452':'#77ffb9');
 @@ -1935 +1935 @@
 -  if(T.seat){send36(T.links[1],{epoch:T.epoch,rematch:true});return}
 +  if(T.pcGuest){send36(T.links[1],{epoch:T.epoch,rematch:true});return}
@@ -48,7 +48,7 @@
 +function startPC(){
 + const host=location.hash==='#central';
 +
-+ open36('four');const t=T;t.pcHost=host;t.pcGuest=!host;t.code='PC';
++ open36('four');const t=T;t.pcHost=host;t.pcGuest=!host;t.code='2×2';
 + $('title36').textContent=host?'CENTRAL 2 × 2':'STREET AKVA • 2 × 2';
 + $('info36').textContent=host?'Deixe esta janela visível.':'J1 + J3 contra J2 + J4';
 + $('form36').hidden=true;$('status36').textContent='Conectando…';
@@ -76,7 +76,7 @@
 +  clearInterval(t.clock);
 +  if(host){setTimeout(()=>location.reload(),1400);return}
 +  const m=document.createElement('div');m.style='position:fixed;inset:0;display:grid;place-content:center;background:#0c101d;color:white;z-index:999999;text-align:center;font:bold 19px system-ui;padding:24px';
-+  m.textContent=(e.code===4001?'Sala cheia.':e.code===4002?'Servidor iniciando.':'Conexão encerrada.')+' Toque para entrar de novo.';
++  if(e.code===4002){m.textContent='Servidor iniciando… Aguarde.';document.body.append(m);setTimeout(()=>location.reload(),6500);return} m.textContent=(e.code===4001?'Sala cheia.':e.code===4002?'Servidor iniciando.':'Conexão encerrada.')+' Toque para entrar de novo.';
 +  m.onclick=()=>location.reload();document.body.append(m)
 + };
 + t.clock=setInterval(()=>{for(const r of t.links)if(r?.live)send36(r,{probe:r.probe45=Date.now()})},1000);
@@ -91,9 +91,11 @@
 -    const count=1+t.links.filter(l=>l?.live).length;
 +   if(!t.pcGuest){
 +    const count=t.links.filter(l=>l?.live).length;
-@@ -2359 +2397 @@
+@@ -2359,2 +2397,2 @@
 -  if(t.seat){
+-   if(Number.isInteger(p.seat)&&p.seat>0&&p.seat<4){t.seat=p.seat;status36(p.count)}
 +  if(t.pcGuest){
++   if(Number.isInteger(p.seat)&&p.seat>=0&&p.seat<4){t.seat=p.seat;status36(p.count)}
 @@ -2396 +2434 @@
 - setTimeout(()=>{if(T===t&&!r.live)relay34(r,c,receive).catch(()=>{})},4000)
 + setTimeout(()=>{if(T===t&&!r.live&&!t.pcHost&&!t.pcGuest)relay34(r,c,receive).catch(()=>{})},4000)
@@ -124,3 +126,6 @@
 @@ -2559 +2597 @@
 -  const interval=link.ms>220?4:link.ms>120||link.relay?3:2;
 +  const interval=link.ms>220?4:link.ms>120?3:2;
+@@ -2648 +2686 @@
+- const url=location.href.split('#')[0]+'#'+T.kind+'='+T.code;
++ const url=T.pcGuest?location.origin+'/':location.href.split('#')[0]+'#'+T.kind+'='+T.code;
