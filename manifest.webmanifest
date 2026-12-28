@@ -1,7 +1,7 @@
 {
   "name": "Street Akva",
   "short_name": "Street Akva",
-  "start_url": "./",
+  "start_url": "./index.html?v=44",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#050505",
@@ -20,5 +20,6 @@
       "purpose": "any"
     }
   ],
-  "scope": "./"
+  "scope": "./",
+  "id": "./"
 }
