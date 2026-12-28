@@ -113,7 +113,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 #vKinds .m,#vTeam .m{margin:5px 0;font-size:13px}#vTeam button,#vKinds button{padding:10px}
 #vTeam h2,#vKinds h2{color:#ffd34b}#code36{font-size:22px}
 @media(orientation:landscape){body #ov.tt #vMenu #history30{grid-column:span 1!important}}
-</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V42</div>
+</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V43</div>
 <div id="ov"><div class="card">
  <style>
 #ov.tt .card{width:min(760px,100%);background:linear-gradient(160deg,#11172bf5,#060917f7);border:1px solid #7e91bd6b;box-shadow:0 8px 32px #04040dad;padding:9px;border-radius:18px}
@@ -2128,7 +2128,7 @@ function judoTick40(list){
  }
 }
 // Shoulder bounds, neckline and belt in a 150-unit reference pose.
-const fit41=[[-13,17,25,66],[-12,15,23,66],[-22,13,28,73],[-16,13,23,68],[-19,14,23,66],[-13,15,29,76],[-14,16,22,62],[-16,10,24,63],[-20,15,21,65],[-17,12,24,70],[-14,12,23,67],[-17,11,25,72],[-12,15,24,65],[-17,16,24,72],[-15,10,24,66]];
+const fit41=[[-13,17,25,66],[-12,15,23,66],[-22,13,28,73],[-16,13,23,68],[-19,14,23,66],[-13,15,29,76],[-14,16,22,62],[-16,10,24,63],[-20,15,21,65],[-17,12,24,70],[-14,12,23,67],[-17,11,25,72],[-12,15,24,65],[-17,16,24,72],[-15,10,24,66],[-17,13,24,70]];
 // Original art landmarks in the 150-high pose. Guard shoulder/elbow, then striking shoulder/elbow/knuckles.
 const limbs42=[
  [-13,34,-20,53, 3,35,30,45,50,32,8],
@@ -2145,7 +2145,8 @@ const limbs42=[
  [-18,33,-30,48, 9,28,27,26,56,25,8],
  [-15,34,-19,48, 8,30,29,26,54,24,7],
  [-16,32,-26,47, 8,30,27,27,53,24,8],
- [-24,34,-21,49, 11,31,31,30,55,28,7]
+ [-24,34,-21,49, 11,31,31,30,55,28,7],
+ [-16,31,-20,46,3,26,24,23,48,22,7]
 ];
 function arm42(f,x,y,u,v,near,t){
  const [ax,ay,bx,by,sx,sy,ex,ey,kx,ky,r]=limbs42[f.i];
@@ -2160,7 +2161,11 @@ function arm42(f,x,y,u,v,near,t){
   ctx.save();ctx.translate(x0,y0);ctx.rotate(Math.atan2(y1-y0,x1-x0));
   ctx.scale(size/len,1);
   const pad=hand?Math.min(5,len*.25):Math.min(radius,len*.38);
-  ctx.beginPath();ctx.roundRect(-pad,-radius,len+pad+(hand?Math.min(8,len*.35):4),2*radius,hand?5:radius);ctx.clip();
+  const width=len+pad+(hand?Math.min(8,len*.35):4);
+  ctx.beginPath();
+  if(typeof ctx.roundRect==='function')ctx.roundRect(-pad,-radius,width,2*radius,hand?5:radius);
+  else ctx.rect(-pad,-radius,width,2*radius);
+  ctx.clip();
   ctx.rotate(-Math.atan2(d-b,c-a));ctx.translate(-a,-b);
   const z=150/m.height;
   ctx.drawImage(m.c,-m.w*z/2,-m.top*z,m.w*z,m.c.height*z);ctx.restore()
@@ -2172,7 +2177,11 @@ function arm42(f,x,y,u,v,near,t){
  else cut(punch,ex,ey,kx,ky,jointX,jointY,hx,hy,r,true)
 }
 function throw41(f){
- const t=f.t,d=f.face,m=poseInfo(f,f.d.act.idle??0),s=m.height*(f.d===filipe?.93:1)/150;
+ const t=Math.max(0,Math.min(47,f.t||0)),d=f.face,m=poseInfo(f,f.d.act.idle??0),s=m.height*(f.d===filipe?.93:1)/150;
+ if(!fit41[f.i]||!limbs42[f.i]||!f.d.fr[f.d.act.punch]){
+  ctx.save();ctx.translate(f.x,GY);ctx.scale(d*(t<21?1:-1),1);
+  ctx.drawImage(m.c,-m.w/2,-m.bottom);ctx.restore();return
+ }
  const [l,r,neck,belt]=fit41[f.i],turn=t<21?1:-1;
  const dip=ease40((t-9)/13)-ease40((t-22)/10),bow=ease40((t-25)/14)-ease40((t-40)/10);
  const angle=.19*ease40(t/9)-.86*bow-.32*ease40((t-18)/8);
