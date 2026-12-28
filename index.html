@@ -113,10 +113,71 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 #vKinds .m,#vTeam .m{margin:5px 0;font-size:13px}#vTeam button,#vKinds button{padding:10px}
 #vTeam h2,#vKinds h2{color:#ffd34b}#code36{font-size:22px}
 @media(orientation:landscape){body #ov.tt #vMenu #history30{grid-column:span 1!important}}
-</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V38</div>
+</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V39</div>
 <div id="ov"><div class="card">
- <div id="vMenu"><h1>STREET AKVA</h1><p id="mMsg" class="m"></p>
-  <button id="bStory">MODO HISTÓRIA</button><button data-run="Copa">COPA</button><button data-run="Sobrevivência">SOBREVIVÊNCIA</button><button data-run="Treino">TREINAMENTO</button><button id="bSolo">LUTA RÁPIDA (1 JOGADOR)</button><button id="bTeam">DUPLAS • 2 × 2</button><button id="bOnline">ONLINE • 1 × 1</button><button id="bDiff">DIFICULDADE: NORMAL</button><button id="bScen">CENÁRIO: ALEATÓRIO</button><button id="how">COMO JOGAR</button><button id="extras38">ARENA • AO VIVO</button><button id="history30">ESTATÍSTICAS</button></div><div id="stats30"><div id="results30"></div><button id="back30">VOLTAR</button></div>
+ <style>
+#ov.tt .card{width:min(760px,100%);background:linear-gradient(160deg,#11172bf5,#060917f7);border:1px solid #7e91bd6b;box-shadow:0 8px 32px #04040dad;padding:9px;border-radius:18px}
+#ov.tt #vMenu button[data-page]{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:11px;color:#fff;background:linear-gradient(#252e49,#171e34);border:1px solid #414e6c;font:850 16px system-ui;letter-spacing:.045em;touch-action:manipulation}
+#ov.tt #vMenu button[data-page=solo39]{color:#211404;border-color:#ffe592;background:linear-gradient(165deg,#ffe376,#ffb921)}
+#vMenu svg,.nav39 svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#vMenu [data-page=online39] svg{color:#55e8de}
+#vMenu [data-page=learn39] svg{color:#ffcd51}
+#vMenu [data-page=prefs39] svg{color:#b1bfe3}
+#ov.tt #vMenu button:active,.nav39 button:active{transform:translateY(2px)}
+#ov button:focus-visible{outline:3px solid white;outline-offset:2px}
+#ov.sub39{background:linear-gradient(#03071397,#050819ed);padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+#ov.sub39 .card{width:min(610px,100%);max-height:92dvh;border:1px solid #4c5a78;background:#0e1427;box-shadow:0 16px 46px #0008}
+.nav39{display:none}
+.nav39 header{display:grid;grid-template-columns:84px 1fr 84px;align-items:center;margin-bottom:14px}
+.nav39 h2{margin:0;color:#ffcd48;letter-spacing:.07em}
+.nav39 header button{display:flex;align-items:center;gap:3px;margin:0;background:transparent;color:#d8e0ef;padding:8px 0;font:650 14px system-ui}
+.nav39 header svg{width:18px}
+.nav39 section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nav39 section button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:57px;text-align:left;border:1px solid #394765;border-radius:11px;color:#fafbff;background:#1c2640!important;font:750 16px system-ui;margin:0;padding:11px 15px;touch-action:manipulation}
+.nav39 section button:first-child{border-color:#ffcb4a88;background:linear-gradient(120deg,#41311d,#262333)!important;color:#ffdb72}
+.nav39 section button:only-child,.nav39 section button:last-child:nth-child(odd),#prefs39 section button{grid-column:1/-1}
+.nav39 section button small{color:#b7c8df;display:block;margin-top:3px;font:500 13px system-ui}
+.nav39 section button:hover,#ov.tt #vMenu button[data-page]:hover{border-color:#ffda70}
+#prefs39 button{font-size:14px}
+@media(orientation:portrait){
+ body #ov.tt{padding:calc(53.33vw + 22px + env(safe-area-inset-top)) 14px 14px;align-items:flex-start}
+ #ov.tt .card{width:min(440px,100%)}
+ #ov.tt #vMenu button[data-page]{flex-direction:column;gap:8px;min-height:clamp(78px,13vh,110px);font-size:15px}
+ #vMenu svg{width:29px;height:29px}
+ .nav39 section{grid-template-columns:1fr}
+ #ov.sub39 .card{width:min(420px,100%)}
+}
+@media(orientation:landscape){
+ body #ov.tt{padding:8px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+ body #ov.tt #vMenu{gap:8px}
+ #ov.tt #vMenu button[data-page]{font-size:clamp(12px,2vw,17px);gap:6px;padding:8px 2px}
+}
+@media(max-height:375px){.nav39 section button{padding:7px 10px;min-height:46px;font-size:14px}.nav39 header{margin-bottom:6px}}
+</style>
+<div id="vMenu"><p id="mMsg" role="status" class="m"></p>
+<button data-page="solo39"><svg viewBox="0 0 24 24"><path d="M5 4 20 12 5 20Z" fill="currentColor"/></svg>SOLO</button>
+<button data-page="online39"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20"/></svg>ONLINE</button>
+<button data-page="learn39"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>TREINO</button>
+<button data-page="prefs39"><svg viewBox="0 0 24 24"><path d="M3 5h3m5 0h10M3 12h10m5 0h3M3 19h5m5 0h8"/><circle cx="8.5" cy="5" r="2.4"/><circle cx="15.5" cy="12" r="2.4"/><circle cx="10.5" cy="19" r="2.4"/></svg>AJUSTES</button>
+</div>
+<div class="nav39" id="solo39"><header><button data-page="vMenu"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Voltar</button><h2>SOLO</h2></header><section>
+<button id="bSolo">Luta rápida</button><button id="bStory">Modo história</button>
+<button data-run="Copa">Copa</button><button data-run="Sobrevivência">Sobrevivência</button>
+<button data-team="cpu">Duplas contra a máquina<small>Escolha dois lutadores e alterne entre eles.</small></button></section></div>
+<div class="nav39" id="online39"><header><button data-page="vMenu"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Voltar</button><h2>ONLINE</h2></header><section>
+<button id="bOnline">Duelo 1 × 1<small>2 jogadores</small></button>
+<button id="cup38">Campeonato<small>4 jogadores • eliminatórias</small></button>
+<button data-team="tag">Duplas com troca<small>2 jogadores • um por dupla</small></button>
+<button data-team="four">Duplas simultâneas<small>4 jogadores na arena</small></button>
+<button id="spectate38">Assistir ao vivo<small>Entre como espectador com o código da sala.</small></button>
+</section></div>
+<div class="nav39" id="learn39"><header><button data-page="vMenu"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Voltar</button><h2>TREINO</h2></header><section>
+<button data-run="Treino">Treinamento livre</button><button id="how">Como jogar</button><button id="history30">Minhas estatísticas</button>
+</section></div>
+<div class="nav39" id="prefs39"><header><button data-page="vMenu"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Voltar</button><h2>AJUSTES</h2></header><section>
+<button id="bDiff">Dificuldade</button><button id="bScen">Cenário</button><button id="settings38">Controles, áudio e desempenho</button>
+</section></div>
+<div id="stats30"><div id="results30"></div><button id="back30">VOLTAR</button></div>
 <div id="guide"><nav><button>CONTROLES</button><button>COMBOS</button><button>ESPECIAIS</button></nav>
 <section>
 <div><kbd>←</kbd> <kbd>→</kbd> Andar &nbsp; <kbd>↑</kbd> Pular &nbsp; <kbd>↓</kbd> Agachar</div>
@@ -159,7 +220,6 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 #duo38{top:calc(30% + env(safe-area-inset-top));right:auto;left:50%;transform:translateX(-50%)}
 .watch38 #leave38{display:block}.watch38 #ctl,.watch38 #ov,.watch38 #ver{display:none!important}
 </style>
-<div id="arena38"><h2>ARENA</h2><button id="cup38">CAMPEONATO • 4 JOGADORES</button><button id="spectate38">ASSISTIR AO VIVO</button><button id="settings38">CONTROLES E DESEMPENHO</button><button class="ghost" data-back>VOLTAR</button></div>
 <div id="watchPanel38"><h2>ASSISTIR AO VIVO</h2><p id="wMsg38" class="m">Selecione o modo e digite o código da sala.</p><select id="kind38" aria-label="Modo"><option value="duel">Duelo 1 × 1</option><option value="tag">Duplas • revezamento</option><option value="four">Duplas • simultâneo</option><option value="cup">Campeonato</option></select><input id="watchCode38" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Sala"><button id="watchGo38">ASSISTIR</button><button class="ghost" data-back>VOLTAR</button></div>
 <div id="options38"><h2>AJUSTES</h2>
 <label>Tamanho<input type="range" min="70" max="125" data-opt="scale"><span></span></label>
@@ -168,13 +228,6 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <label>Modo leve • 30 FPS<input type="checkbox" data-opt="low"></label>
 <label>Narração em português<input type="checkbox" data-opt="voice"></label>
 <label>Vibração<input type="checkbox" data-opt="vibe"></label>
-<button class="ghost" data-back>VOLTAR</button></div>
-<div id="vKinds"><h2>DUPLAS • 2 × 2</h2>
-<button data-team="cpu">OFFLINE • CONTRA A MÁQUINA</button>
-<button data-team="tag">ONLINE • 2 CELULARES</button>
-<p class="m">Com 50 de energia em cada parceiro, use DUPLA ou U para o ataque combinado. Cada lado tem um reserva. Ele recupera até 75 de vida. Use TROCAR ou T quando estiver livre.</p>
-<button data-team="four">ONLINE • 4 SIMULTÂNEOS</button>
-<p class="m">Todos na arena. O alvo é o rival mais próximo. Vence a última dupla de pé ou a de maior vida total ao fim do tempo.</p>
 <button class="ghost" data-back>VOLTAR</button></div>
 <div id="vTeam"><h2 id="title36"></h2><p class="m" id="info36"></p>
 <div id="form36"><button id="create36">CRIAR SALA</button>
@@ -1821,7 +1874,9 @@ function drawWatch38(){
 }
 $('watchGo38').onclick=watchRoom38;
 $('leave38').onclick=()=>leave36();
-$('extras38').onclick=()=>showView('arena38');
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{
+ $('mMsg').textContent='';showView(b.dataset.page)
+});
 $('settings38').onclick=()=>showView('options38');
 $('spectate38').onclick=()=>showView('watchPanel38');
 $('cup38').onclick=()=>open36('cup');
@@ -2064,7 +2119,7 @@ function open36(kind,code=''){
  T={kind,offline:kind==='cpu',four:kind==='four'||kind==='cup',cup:kind==='cup',won:[],seat:0,links:[],epoch:0,mask:[0,0,0,0],pulse:[0,0,0,0],members:[],code:'',choices:[],frames:[0,0,0,0],history:[],frame:0};
  if(T.offline){choose36();return}
  showView('vTeam');$('title36').textContent=T.cup?'CAMPEONATO • 4 JOGADORES':T.four?'4 JOGADORES • SIMULTÂNEO':'2 JOGADORES • REVEZAMENTO';
- $('info36').textContent=T.cup?'J1 × J2 e J3 × J4. Quem vencer cada semifinal disputa a final. Todos assistem na mesma sala.':T.four?'J1 + J3 contra J2 + J4. Cada um escolhe um lutador.':'Cada jogador escolhe uma dupla. Troque com T ou pelo botão na tela.';
+ $('info36').textContent=T.cup?'J1 × J2 e J3 × J4. Quem vencer cada semifinal disputa a final. Todos assistem na mesma sala.':T.four?'J1 + J3 contra J2 + J4. Cada um escolhe um lutador. Com 50 de energia por parceiro, use DUPLA ou U.':'Troque pelo botão na tela ou T. Com 50 de energia em cada parceiro, use DUPLA ou U.';
  $('code36').value=code;$('form36').hidden=false;$('room36').hidden=true;$('status36').textContent=''
 }
 function error36(t,m){if(T!==t)return;open36(t.kind);$('status36').textContent=m}
@@ -2341,10 +2396,10 @@ function ui36(){
  }
  if(t.cup&&mode==='fight'&&(!t.active.includes(t.seat)||t.start>65))$('ctl').style.visibility='hidden';if(mode==='over'&&!play38)$('menuBtn').style.display='block'
 }
-$('bTeam').onclick=()=>{netClose();mode='menu';showView('vKinds')};
+
 for(const b of document.querySelectorAll('[data-team]'))b.onclick=()=>open36(b.dataset.team);
 $('create36').onclick=()=>join36(true);$('enter36').onclick=()=>join36(false);
-$('back36').onclick=()=>{netClose();showView('vKinds')};
+$('back36').onclick=()=>{netClose();showView('online39')};
 $('share36').onclick=async()=>{
  const url=location.href.split('#')[0]+'#'+T.kind+'='+T.code;
  try{if(navigator.share)await navigator.share({title:'Street Akva 2×2',url});else{await navigator.clipboard.writeText(url);$('share36').textContent='LINK COPIADO'}}catch{}
@@ -2353,7 +2408,11 @@ $('tag36').onclick=tag36;
 addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat)tag36()});
 addEventListener('pagehide',()=>{if(T)leave36()});
 
-function showView(v){if(v==='vMenu'){intro30=null;slow30=ttl30=0;passage=null;brokenRails=false;run='';vs=0;prize=false;sel.s=0;voice.pause()}$('ov').style.display=v?'flex':'none';$('ov').classList.toggle('tt',v==='vMenu');if(v==='vMenu')ttT=Math.max(ttT,300);$('ov').classList.toggle('guide',v==='guide'||v==='stats30');['arena38','watchPanel38','options38','vKinds','vTeam','vMenu','vOnline','vPause','guide','stats30'].forEach(x=>$(x).style.display=(x===v)?'block':'none')}
+let page39=null;
+function showView(v){
+ page39=v;$('ov').classList.toggle('sub39',!!v&&v.endsWith('39'));
+ $('ov').scrollTop=0;document.querySelector('#ov .card').scrollTop=0;
+ if(v==='vMenu'){intro30=null;slow30=ttl30=0;passage=null;brokenRails=false;run='';vs=0;prize=false;sel.s=0;voice.pause()}$('ov').style.display=v?'flex':'none';$('ov').classList.toggle('tt',v==='vMenu');if(v==='vMenu')ttT=Math.max(ttT,300);$('ov').classList.toggle('guide',v==='guide'||v==='stats30');['solo39','online39','prefs39','learn39','watchPanel38','options38','vTeam','vMenu','vOnline','vPause','guide','stats30'].forEach(x=>$(x).style.display=(x===v)?'block':'none')}
 const enc8=s=>new TextEncoder().encode(s),dec8=b=>new TextDecoder().decode(b);
 function mqStr(s){const b=enc8(s);return[b.length>>8,b.length&255,...b]}
 function mqLen(n){const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o}
@@ -2582,14 +2641,19 @@ $('oCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\
 $('oShare').onclick=async()=>{const t='Bora jogar Street Akva online comigo! Sala '+net.code+' '+location.href.split('#')[0]+'#sala='+net.code;
  if(navigator.share){try{await navigator.share({text:t});return}catch(_){}}
  try{await navigator.clipboard.writeText(t);$('oMsg').textContent='Convite copiado!'}catch(_){$('oMsg').textContent='Diga o código '+net.code+' ao seu amigo.'}};
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{netClose();showView('vMenu')});
-function setPause(v){if(watch38)return;$('music19').hidden=![F1,F2].some(f=>f&&f.d===filipe);if(v&&mode!=='fight')return;paused=v;if(v)for(const k in keys)press(k,false);if(v){$('pMsg').textContent=T?.offline?'Troque com T ou TROCAR quando estiver livre. A reserva entra automaticamente após um nocaute.':net.on?'No online a partida continua rodando.':'Soco ×4 + chute para combinar. Baixo + chute derruba. Segure para trás para defender, com baixo para rasteiras. Ataque logo após bloquear para contra-atacar. Soco e chute juntos de perto agarram. Teclado J / K / L.';showView('vPause')}else showView(null)}
+function back39(){
+ const parent={stats30:'learn39',guide:'learn39',vTeam:'online39',watchPanel38:'online39',vOnline:'online39',options38:'prefs39'};
+ if(page39==='vOnline'||page39==='vTeam')netClose();
+ showView(parent[page39]||'vMenu')
+}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=back39);
+function setPause(v){if(watch38)return;$('music19').hidden=![F1,F2].some(f=>f&&f.d===filipe);if(v&&mode!=='fight')return;paused=v;if(v)for(const k in keys)press(k,false);if(v){$('pMsg').textContent=T?.offline?'Use T ou TROCAR. A reserva recupera até 75 de vida. Com 50 de energia em cada parceiro, use DUPLA ou U.':net.on?'No online a partida continua rodando.':'Soco ×4 + chute para combinar. Baixo + chute derruba. Segure para trás para defender, com baixo para rasteiras. Ataque logo após bloquear para contra-atacar. Soco e chute juntos de perto agarram. Teclado J / K / L.';showView('vPause')}else showView(null)}
 $('pauseBtn').onclick=()=>setPause(true);$('pCont').onclick=()=>setPause(false);
 $('pMenu').onclick=()=>{paused=false;story.on=false;netClose();F1=F2=null;shots=[];mode='menu';showView('vMenu')};
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(paused)setPause(false);else setPause(true)}});
 $('menuBtn').onclick=()=>{story.on=false;netClose();F1=F2=null;mode='menu';showView('vMenu')};
 
-$('history30').onclick=panel30;$('back30').onclick=()=>showView('vMenu');
+$('history30').onclick=panel30;$('back30').onclick=back39;
 const tabs22=[...document.querySelectorAll('#guide nav button')],picker22=document.querySelector('#who select');
 let tab22=0;
 function open22(i){
@@ -2608,10 +2672,10 @@ $('how').onclick=()=>{
  picker22.replaceChildren(...D.F.slice(0,SELN()).map((d,i)=>new Option(d.name,i)));
  picker22.onchange();showView('guide');open22(0)
 };
-$('return22').onclick=()=>showView('vMenu');
+$('return22').onclick=back39;
 $('practice22').onclick=()=>{
  const i=+picker22.value;document.querySelector('[data-run="Treino"]').click();if(tab22===2)pickFighter(i)
 };
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('guide'))showView('vMenu')});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='menu'&&page39&&page39!=='vMenu')back39()});
 window.__dbg={get F1(){return F1},get F2(){return F2},get mode(){return mode},get net(){return net},get story(){return story},pick:pickFighter,startFight,keys,press,endRound,setT:v=>{ttT=v},setC:v=>{crT=v},get crEnd(){return crEnd},get horse(){return ttHorse},get hz(){return hz}};
 </script></body></html>
