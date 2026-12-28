@@ -2,7 +2,20 @@
 const http=require('node:http'),fs=require('node:fs'),cp=require('node:child_process'),{WebSocketServer}=require('ws')
 const admin='/engine/',play='/',port=Number(process.env.PORT||8350)
 let central,guests=new Map(),ready=false
-const game=require('node:zlib').gzipSync(fs.readFileSync('arena.html'),{level:2})
+// The referee needs frame geometry and rules only. Phones retain all original art.
+const gzip=require('node:zlib').gzipSync
+const game=gzip(fs.readFileSync('arena.html'),{level:2})
+function referee(){
+ const pixel='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+ const html=fs.readFileSync('arena.html','utf8')
+  .replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g,pixel)
+  .replace(/data:audio\/mpeg;base64,[A-Za-z0-9+/=]+/g,'')
+  .replace(/'SUQz[A-Za-z0-9+/=]{1000,}'/g,"''")
+  .replace('await prepare13().catch(()=>poses13.length=0);','')
+ return gzip(html,{level:2})
+}
+const simulation=referee()
+console.log('Referee bytes',simulation.length)
 function send(res,type,b){res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});res.end(b)}
 function httpServer(local){
  const wss=new WebSocketServer({noServer:true,maxPayload:local?32768:2048,perMessageDeflate:false})
@@ -12,7 +25,7 @@ function httpServer(local){
   if(path==='/health')return send(res,'text/plain',ready?'ready':'starting')
   if(path==='/peerjs.min.js')return send(res,'application/javascript',fs.readFileSync('peerjs.min.js'))
   if(path===(local?admin+'game/':play)){
-   res.setHeader('Content-Encoding','gzip');return send(res,'text/html; charset=utf-8',game)
+   res.setHeader('Content-Encoding','gzip');return send(res,'text/html; charset=utf-8',local?simulation:game)
   }
   res.writeHead(404);res.end()
  })
