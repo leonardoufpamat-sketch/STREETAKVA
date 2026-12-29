@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-title" content="Street Akva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0e0e16"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" sizes="32x32" type="image/png" href="./icons/akva-32.png">
 <link rel="icon" sizes="192x192" type="image/png" href="./icons/akva-192.png">
-<link rel="manifest" href="./manifest.webmanifest?v=48"><meta name="color-scheme" content="dark light">
+<link rel="manifest" href="./manifest.webmanifest?v=49"><meta name="color-scheme" content="dark light">
 <title>Street Akva</title>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ab .b{flex-direction:column;gap:3px;font-size:12px;text-shadow:0 1px 3px #000}
 #ab .b::before{content:attr(data-letter);font:900 22px/1 system-ui;color:white}
@@ -125,7 +125,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <div id="panel47" hidden><article><header><span id="title47"></span><button id="quit47">Voltar</button></header><div id="body47"></div><p id="info47" role="status"></p></article></div>
 <div id="boot47">Carregando Street Akva…</div>
 <script>
-function recover47(){const el=document.getElementById('boot47');if(el)el.innerHTML='O jogo demorou para abrir. <a href="./index.html?v=48&leve=1">Tentar em modo leve</a>'}
+function recover47(){const el=document.getElementById('boot47');if(el)el.innerHTML='O jogo demorou para abrir. <a href="./index.html?v=49&leve=1">Tentar em modo leve</a>'}
 setTimeout(recover47,18000)
 </script>
 <div id="ctl"><div class="pad" id="dp"><span></span><div class="b" data-k="up">▲</div><span></span><div class="b" data-k="left">◀</div><div class="b" data-k="down">▼</div><div class="b" data-k="right">▶</div></div>
@@ -139,7 +139,7 @@ setTimeout(recover47,18000)
 #vKinds .m,#vTeam .m{margin:5px 0;font-size:13px}#vTeam button,#vKinds button{padding:10px}
 #vTeam h2,#vKinds h2{color:#ffd34b}#code36{font-size:22px}
 @media(orientation:landscape){body #ov.tt #vMenu #history30{grid-column:span 1!important}}
-</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V48</div>
+</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V49</div>
 <div id="ov"><div class="card">
  <style>
 #ov.tt .card{width:min(760px,100%);background:linear-gradient(160deg,#11172bf5,#060917f7);border:1px solid #7e91bd6b;box-shadow:0 8px 32px #04040dad;padding:9px;border-radius:18px}
@@ -202,7 +202,7 @@ setTimeout(recover47,18000)
 <button data-run="Treino">Treinamento livre</button><button id="how">Como jogar</button><button id="history30">Minhas estatísticas</button>
 </section></div>
 <div class="nav39" id="prefs39"><header><button data-page="vMenu"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Voltar</button><h2>AJUSTES</h2></header><section>
-<button id="bDiff">Dificuldade</button><button id="bScen">Cenário</button><button id="settings38">Controles, áudio e desempenho</button>
+<button id="kit49" disabled>Paquito</button><button id="bDiff">Dificuldade</button><button id="bScen">Cenário</button><button id="settings38">Controles, áudio e desempenho</button>
 </section></div>
 <div id="stats30"><div id="results30"></div><button id="back30">VOLTAR</button></div>
 <div id="guide"><nav><button>CONTROLES</button><button>COMBOS</button><button>ESPECIAIS</button></nav>
@@ -295,6 +295,105 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');ctx.imageSmoothing
 const W=600,GY=296,keys={};
 const load=s=>new Promise((r,reject)=>{const i=new Image();let retried=false;i.onload=()=>r(i);i.onerror=()=>{if(!retried&&!s.startsWith('data:')){retried=true;i.src=s+'?retry=1'}else reject(Error('Imagem indisponível'))};i.src=s});
 let FI=[],BG=[],shots=[];
+// Paquito: each pose shares Cohen's original frame, pivot and collision data.
+let kit49,regular49,portrait49,earned49=false,on49=false,award49=false;
+function uniform49(){
+ const i=sf('TEN COHEN'),btn=$('kit49');
+ btn.disabled=!earned49;
+ btn.textContent=earned49?'Ten. Cohen • '+(on49?'Paquito ✓':'Treino'):'Paquito 🔒 • Zere a História com Cohen';
+ if(!regular49)return;
+ if(on49&&!kit49)kit49=make49(D.F[i],portrait49);
+ FI[i]=on49?kit49.body:regular49;
+ FI.face[i]=on49?kit49.head:portrait49
+}
+function save49(){
+ try{localStorage.akvaCohen49=on49?'paquito':'treino'}catch{}
+ uniform49()
+}
+function unlock49(){
+ if(!earned49&&story.on&&story.pl===sf('TEN COHEN')&&story.n===story.opp.length-1){
+  award49=earned49=on49=true;save49()
+ }
+}
+function make49(d,photo){
+ const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+ const body=canvas(regular49.width,d.h),head=canvas(50,60),c=body.getContext('2d');
+ const dark='#101424',red='#d51c34',gold='#ffcd52',white='#fffef7',silver='#e2edf9';
+ function oval(g,x,y,w,h,color,edge=dark){
+  g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fillStyle=color;g.fill();g.lineWidth=1;g.strokeStyle=edge;g.stroke()
+ }
+ function grad(g,x,w,colors){
+  const z=g.createLinearGradient(x,0,x+w,0);colors.forEach((v,i)=>z.addColorStop(i/(colors.length-1),v));return z
+ }
+ const brass=['#75400d','#ffca46','#fff6ae','#bf740e','#ffe39c'];
+ const g=head.getContext('2d');
+ g.drawImage(photo,15,14,35,46,8,27,36,33);
+ const metal=grad(g,5,36,brass);
+ oval(g,18,11,10,9,'#ae0b20');oval(g,10,17,6,12,red);
+ oval(g,22,10,8,7,'#ff3341','#b01422');oval(g,24,19,4,7,metal);
+ g.fillStyle=metal;g.strokeStyle=dark;
+ g.beginPath();g.moveTo(7,39);g.quadraticCurveTo(3,12,29,18);g.quadraticCurveTo(41,19,42,33);g.lineTo(10,34);g.closePath();g.fill();g.stroke();
+ oval(g,30,33,17,2,dark);oval(g,31,26,6,7,metal);oval(g,31,26,3,4,dark);
+ oval(g,31,26,1,2,gold,gold);oval(g,10,37,3,4,metal);
+ // hip, neck, knees and heels, elbows and fists
+ const poses=[
+ [44,99,44,58,24,128,12,168,62,128,69,168,25,81,42,61,68,79,60,59],
+ [44,103,44,63,21,132,10,168,64,132,71,168,24,84,42,66,69,83,60,64],
+ [45,98,49,57,26,129,14,168,61,126,68,168,29,80,45,62,69,79,63,59],
+ [48,101,50,59,28,131,12,168,74,127,83,168,30,81,49,61,85,61,114,59],
+ [42,99,35,58,23,132,12,168,61,125,77,168,24,82,39,60,68,70,93,60],
+ [36,95,28,47,30,129,27,168,69,77,105,72,14,71,27,53,52,65,43,48],
+ [42,122,46,88,19,139,14,168,69,133,73,168,26,108,43,90,69,103,60,86],
+ [42,94,43,53,21,126,13,151,62,126,68,161,22,78,40,55,64,75,57,51],
+ [39,98,27,55,30,131,19,168,62,123,76,151,15,82,26,64,51,73,42,52],
+ [59,149,29,146,79,134,104,116,83,154,109,166,43,162,62,166,42,130,54,124],
+ [72,108,37,81,99,104,127,117,82,138,95,163,24,102,19,80,56,78,50,62],
+ [44,99,45,58,26,128,16,168,67,126,76,168,24,81,44,61,72,72,87,61],
+ [40,99,40,58,20,130,10,168,59,128,68,168,26,73,17,61,65,85,58,63]
+ ];
+ function line(x,y,X,Y,w,color){
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()
+ }
+ function limb(x,y,X,Y,w,colors,detail){
+  c.save();c.translate(x,y);c.rotate(Math.atan2(x-X,Y-y));
+  const l=Math.hypot(X-x,Y-y);
+  line(0,0,0,l,w+2,dark);line(0,0,0,l,w,grad(c,-w/2,w,colors));
+  if(detail)detail(l);c.restore()
+ }
+ const cloth=['#808ba1','#eef0f5',white,'#afb8ca'],navy=['#080e23','#25385d','#101937'],boot=['#05070e','#454850','#101018'];
+ poses.forEach(([x,y,u,v,a,b,e,f,j,k,m,n,r,s,t,h,A,B,E,F],i)=>{
+  c.save();c.translate(d.fr[i][0],0);c.beginPath();c.rect(0,0,d.fr[i][1],d.h);c.clip();c.lineCap='round';
+  function leg(X,Y,H,K){
+   limb(x,y,X,Y,17,navy,l=>line(-5,1,-5,l,1.6,red));
+   limb(X,Y,H,K,12,boot,l=>{
+    line(-6,2,6,2,2,dark);line(-6,l-4,6,l-4,2,silver);
+    line(-5,l-4,-11,l-5,2,silver);oval(c,-11,l-5,2,2,silver);
+    line(-3,l+2,10,l+2,9,'#0a0c12');line(5,l,10,l,1.4,'#818793')
+   })
+  }
+  leg(j,k,m,n);leg(a,b,e,f);
+  function arm(X,Y,U,V,P,Q){
+   limb(X,Y,U,V,13,cloth);limb(U,V,P,Q,11,cloth,l=>{
+    line(-5,l-8,5,l-8,5,red);line(-5,l-9,5,l-9,1.4,gold);line(-5,l-6,5,l-6,1.4,gold)
+   });
+   oval(c,X,Y,9,5,grad(c,X-9,18,brass));oval(c,P,Q,6,6,grad(c,P-6,12,cloth));
+   for(let z=-2;z<4;z+=2)line(P+z,Q-3,P+z,Q,0.65,'#7d8699')
+  }
+  const angle=Math.atan2(u-x,y-v),shoulder=(dx)=>[u+dx*Math.cos(angle)-6*Math.sin(angle),v+dx*Math.sin(angle)+6*Math.cos(angle)];
+  arm(...shoulder(12),A,B,E,F);
+  c.save();c.translate(u,v);c.rotate(Math.atan2(u-x,y-v));
+  const L=Math.hypot(x-u,y-v);
+  c.fillStyle=grad(c,-18,36,cloth);c.strokeStyle=dark;c.lineWidth=1.4;
+  c.beginPath();c.moveTo(-18,4);c.lineTo(17,3);c.lineTo(13,L+5);c.lineTo(-15,L+5);c.closePath();c.fill();c.stroke();
+  line(13,6,-13,L-5,7,'#14151f');line(-14,L,14,L,9,red);line(-14,L,14,L,5,dark);
+  c.fillStyle=gold;c.fillRect(-3,L-3,7,6);
+  for(let z=10;z<L-5;z+=7)oval(c,3,z,1.6,1.6,gold,'#975a10');
+  line(-7,2,7,2,6,red);c.drawImage(head,-11,-27,23,28);c.restore();
+  arm(...shoulder(-13),r,s,t,h);c.restore()
+ });
+ return {body,head}
+}
+
 let ttT=0,ttBg=0,ttSky='#4f86d6',ttLogo=null;
 const sel={p:-1,s:0};let paused=false,fightSaid=false,mode='load',F1,F2,bg,round=1,wins=[0,0],timer=60,msg='',msgT=0,tick=0,flash=0,bgIdx=0;
 let unlocked=false,run='',ladder=[],score=0,carry=100,vs=0,shake=0,prize=false;
@@ -967,7 +1066,7 @@ function endRound(winner){if(mode!=='fight')return;
  }
  msg=net.on?winner.d.name+' VENCEU!':(w===0?'VOCÊ VENCEU!':'VOCÊ PERDEU')+' ';msgT=150;shots=[];
  setTimeout(()=>{if(old!==F1||mode!=='between')return;
- if(!net.on){if(!w&&!(score===2&&run==="Copa"))narrate(5);if(finishBout(w))return}if(story.on&&w===0&&wins[w]>=2){const lastS=story.n>=story.opp.length-1;showDialog(storyOutro(story.pl,story.opp[story.n],story.n,bossLast()&&!(story.ex&&lastS)),()=>{if(lastS){startCredits()}else{story.n++;startStage()}});return}if(wins[w]>=2&&!net.on){const ls=winner===F1?F2:F1,respect=winner.d===filipe||ls.d===filipe,fv=respect?null:VIT[winner.d.name],fd=respect?null:DER[ls.d.name];const fin=()=>{mode='over';msg=(w===0?(story.on?'VOCÊ ZEROU A HISTÓRIA!':'CAMPEÃO!'):'GAME OVER');msgT=9999};const dl=respect?falaF(winner.i,ls.i,true):[];if(fv)dl.push([winner.i,fv(ls.i)]);if(fd)dl.push([ls.i,fd(winner.i)]);if(dl.length)showDialog(dl,fin);else fin();return}if(wins[w]>=2){mode='over';msg=net.on?winner.d.name+' VENCEU!':'FIM DE JOGO';msgT=9999}else{round++;newRound()}},1800);mode='between'}
+ if(!net.on){if(!w&&!(score===2&&run==="Copa"))narrate(5);if(finishBout(w))return}if(story.on&&w===0&&wins[w]>=2){const lastS=story.n>=story.opp.length-1;if(lastS)unlock49();showDialog(storyOutro(story.pl,story.opp[story.n],story.n,bossLast()&&!(story.ex&&lastS)),()=>{if(lastS){startCredits()}else{story.n++;startStage()}});return}if(wins[w]>=2&&!net.on){const ls=winner===F1?F2:F1,respect=winner.d===filipe||ls.d===filipe,fv=respect?null:VIT[winner.d.name],fd=respect?null:DER[ls.d.name];const fin=()=>{mode='over';msg=(w===0?(story.on?'VOCÊ ZEROU A HISTÓRIA!':'CAMPEÃO!'):'GAME OVER');msgT=9999};const dl=respect?falaF(winner.i,ls.i,true):[];if(fv)dl.push([winner.i,fv(ls.i)]);if(fd)dl.push([ls.i,fd(winner.i)]);if(dl.length)showDialog(dl,fin);else fin();return}if(wins[w]>=2){mode='over';msg=net.on?winner.d.name+' VENCEU!':'FIM DE JOGO';msgT=9999}else{round++;newRound()}},1800);mode='between'}
 function update(){
  if(watch38)return;
  $('duo38').hidden=!(T&&mode==='fight'&&!paused&&!rush37&&!T.cup&&!T.start&&T.members.filter(f=>f.team===T.seat%2).every(f=>f.hp&&f.pw>=50));
@@ -1577,7 +1676,7 @@ function drawTitle(){const T=ttT,SKY=260,H=320,ease=p=>1-Math.pow(1-p,3);
  ctx.imageSmoothingEnabled=false}
 function draw(){if(watch38){drawWatch38();return}if(replay38())return;if(rush37&&mode==='fight'){scene37();return}if(T&&(mode==='fight'||mode==='over')){hud36();return}if(mode==='prologue'){prologue16();return}
  if(mode==='load'){ctx.fillStyle='#000';ctx.fillRect(0,0,W,320);txt('Carregando...',300,170,22,'#fff');ctx.font='13px system-ui';ctx.fillStyle='#aab';ctx.textAlign='center';ctx.fillText(TIP,300,200);return}
- if(mode==='credits'){drawCredits();if(crT<260)txt('♫  CAVEIRA DOURADA DA CAVALARIA',300,305,11,'#ffda77');return}
+ if(mode==='credits'){drawCredits();if(award49&&crT<360)txt('TEN. COHEN • PAQUITO DESBLOQUEADO!',300,275,18,'#ffd34e');if(crT<260)txt('♫  CAVEIRA DOURADA DA CAVALARIA',300,305,11,'#ffda77');return}
  if(mode==='title'||mode==='menu'){drawTitle();return}
  if(mode==='fight'&&vs){versus();return}
  if(mode==='select'){ctx.fillStyle='#15152a';ctx.fillRect(0,0,W,320);txt(T?(T.cup?'CAMPEONATO • J'+(T.seat+1):T.offline?'DUPLAS • VS CPU':'J'+(T.seat+1)+' • '+side36(T.seat)):net.on?'SALA '+net.code+(RM.ms!=null?' • '+RM.ms+' ms':''):run?run.toUpperCase():'STREET AKVA',300,34,21);txt(T?label36():run==='Copa'?'':story.on?'HISTÓRIA: escolha seu lutador':net.on?(net.pick!==null?'Aguardando o outro jogador...':'ONLINE: você é o '+(net.role==='host'?'JOGADOR 1':'JOGADOR 2')+' - escolha seu lutador'):(sel.s===1?'Escolha o ADVERSÁRIO':'Escolha seu lutador'),300,56,13,'#fff');
@@ -1695,6 +1794,9 @@ let lastPaint38=0;function loop(t){
  $('boot47').textContent='Carregando • '+who.name+' · '+CURSO[who.name]
  const bg38=Promise.all(D.BG.map(load));await loadFilipe();
  const face38=Promise.all(D.F.map(f=>load(f.face))); FI=await Promise.all(D.F.map(f=>load(f.img)));const mauro=sf("SGT MAURO LIMA");try{if(!engine47)FI[mauro]=mauroSprite(FI[mauro])}catch{}FI.face=await face38;
+ const cohen49=sf('TEN COHEN');regular49=FI[cohen49];portrait49=FI.face[cohen49];
+ try{const saved=localStorage.akvaCohen49;on49=saved==='paquito';earned49=on49||saved==='treino'}catch{}
+ $('kit49').onclick=()=>{if(earned49){on49=!on49;save49()}};uniform49();
  BG=await bg38;if(!engine47&&!cfg38.low)setTimeout(()=>prepare13().catch(()=>poses13.length=0),1300);
  ttBg=Math.floor(Math.random()*BG.length);try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(BG[ttBg],0,0,BG[ttBg].width,6,0,0,1,1);const d=x.getImageData(0,0,1,1).data;ttSky='rgb('+d[0]+','+d[1]+','+d[2]+')'}catch(_){}
  $('oCode').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('oEnter').disabled)enterRoom()});
@@ -2761,7 +2863,7 @@ let page39=null;
 function showView(v){
  page39=v;$('ov').classList.toggle('sub39',!!v&&v.endsWith('39'));
  $('ov').scrollTop=0;document.querySelector('#ov .card').scrollTop=0;
- if(v==='vMenu'){intro30=null;slow30=ttl30=0;passage=null;brokenRails=false;run='';vs=0;prize=false;sel.s=0;voice.pause()}$('ov').style.display=v?'flex':'none';$('ov').classList.toggle('tt',v==='vMenu');if(v==='vMenu')ttT=Math.max(ttT,300);$('ov').classList.toggle('guide',v==='guide'||v==='stats30');['solo39','online39','prefs39','learn39','watchPanel38','options38','vTeam','vMenu','vOnline','vPause','guide','stats30'].forEach(x=>$(x).style.display=(x===v)?'block':'none')}
+ if(v==='vMenu'){award49=false;intro30=null;slow30=ttl30=0;passage=null;brokenRails=false;run='';vs=0;prize=false;sel.s=0;voice.pause()}$('ov').style.display=v?'flex':'none';$('ov').classList.toggle('tt',v==='vMenu');if(v==='vMenu')ttT=Math.max(ttT,300);$('ov').classList.toggle('guide',v==='guide'||v==='stats30');['solo39','online39','prefs39','learn39','watchPanel38','options38','vTeam','vMenu','vOnline','vPause','guide','stats30'].forEach(x=>$(x).style.display=(x===v)?'block':'none')}
 const enc8=s=>new TextEncoder().encode(s),dec8=b=>new TextDecoder().decode(b);
 function mqStr(s){const b=enc8(s);return[b.length>>8,b.length&255,...b]}
 function mqLen(n){const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o}
@@ -3159,7 +3261,7 @@ function lobby47(){
   if(d.n===4)item47(p.team?'Vermelho':'Azul',()=>send47({switch:true}),'',row)
   item47(p.ok?'Cancelar':'PRONTO',()=>send47({ready:true}),'gold47',row)
   if(d.code!=='PUBLIC')item47('Convidar • '+d.code,async()=>{
-   const url='https://leonardoufpamat-sketch.github.io/STREETAKVA/index.html?v=48#arena='+d.code
+   const url='https://leonardoufpamat-sketch.github.io/STREETAKVA/index.html?v=49#arena='+d.code
    try{if(navigator.share)await navigator.share({title:'Street Akva',url});else{await navigator.clipboard.writeText(url);info47.textContent='Link copiado'}}catch{}
   })
   info47.textContent=old||d.players.length+' de '+d.n+' • '+(d.n===4?'Toque na cor para trocar de time. Se estiver cheio, os dois devem tocar no nome um do outro.':'Escolha o lutador e confirme.')
