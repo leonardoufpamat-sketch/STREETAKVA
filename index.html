@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-title" content="Street Akva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0e0e16"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" sizes="32x32" type="image/png" href="./icons/akva-32.png">
 <link rel="icon" sizes="192x192" type="image/png" href="./icons/akva-192.png">
-<link rel="manifest" href="./manifest.webmanifest?v=54"><meta name="color-scheme" content="dark light">
+<link rel="manifest" href="./manifest.webmanifest?v=55"><meta name="color-scheme" content="dark light">
 <title>Street Akva</title>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ab .b{flex-direction:column;gap:3px;font-size:12px;text-shadow:0 1px 3px #000}
 #ab .b::before{content:attr(data-letter);font:900 22px/1 system-ui;color:white}
@@ -125,7 +125,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <div id="panel47" hidden><article><header><span id="title47"></span><button id="quit47">Voltar</button></header><div id="body47"></div><p id="info47" role="status"></p></article></div>
 <div id="boot47">Carregando Street Akva…</div>
 <script>
-function recover47(){const el=document.getElementById('boot47');if(el)el.innerHTML='O jogo demorou para abrir. <a href="./index.html?v=54&leve=1">Tentar em modo leve</a>'}
+function recover47(){const el=document.getElementById('boot47');if(el)el.innerHTML='O jogo demorou para abrir. <a href="./index.html?v=55&leve=1">Tentar em modo leve</a>'}
 setTimeout(recover47,18000)
 </script>
 <div id="ctl"><div class="pad" id="dp"><span></span><div class="b" data-k="up">▲</div><span></span><div class="b" data-k="left">◀</div><div class="b" data-k="down">▼</div><div class="b" data-k="right">▶</div></div>
@@ -139,7 +139,7 @@ setTimeout(recover47,18000)
 #vKinds .m,#vTeam .m{margin:5px 0;font-size:13px}#vTeam button,#vKinds button{padding:10px}
 #vTeam h2,#vKinds h2{color:#ffd34b}#code36{font-size:22px}
 @media(orientation:landscape){body #ov.tt #vMenu #history30{grid-column:span 1!important}}
-</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V54</div>
+</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V55</div>
 <div id="ov"><div class="card">
  <style>
 #ov.tt .card{width:min(760px,100%);background:linear-gradient(160deg,#11172bf5,#060917f7);border:1px solid #7e91bd6b;box-shadow:0 8px 32px #04040dad;padding:9px;border-radius:18px}
@@ -666,7 +666,7 @@ function falaF(a,b,pos=false){
  return [[lieutenant,f[k]],[o,f[k+1]]]
 }
 function storyIntro(a,j,n,last){
- if(story.ex&&isC(a)&&D.F[j].hid)return [[a,'Foi tu que tirou onda comigo lá na rua, né?'],[j,'Rapaz… eu reconheci foi o capacete!']];
+ if(story.ex&&isC(a)&&D.F[j].hid)return [[a,'Foi tu que tirou onda comigo lá na rua, né?']];
  if(a===lieutenant||j===lieutenant)return falaF(a,j);
  return cohenFix(mauFix(storyIntro0(a,j,n,last),a,j),a,j,n)}
 
@@ -3289,7 +3289,7 @@ function lobby47(){
   if(d.n===4)item47(p.team?'Vermelho':'Azul',()=>send47({switch:true}),'',row)
   item47(p.ok?'Cancelar':'PRONTO',()=>send47({ready:true}),'gold47',row)
   if(d.code!=='PUBLIC')item47('Convidar • '+d.code,async()=>{
-   const url='https://leonardoufpamat-sketch.github.io/STREETAKVA/index.html?v=54#arena='+d.code
+   const url='https://leonardoufpamat-sketch.github.io/STREETAKVA/index.html?v=55#arena='+d.code
    try{if(navigator.share)await navigator.share({title:'Street Akva',url});else{await navigator.clipboard.writeText(url);info47.textContent='Link copiado'}}catch{}
   })
   info47.textContent=old||d.players.length+' de '+d.n+' • '+(d.n===4?'Toque na cor para trocar de time. Se estiver cheio, os dois devem tocar no nome um do outro.':'Escolha o lutador e confirme.')
