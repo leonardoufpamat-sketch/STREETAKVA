@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-title" content="Street Akva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0e0e16"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" sizes="32x32" type="image/png" href="./icons/akva-32.png">
 <link rel="icon" sizes="192x192" type="image/png" href="./icons/akva-192.png">
-<link rel="manifest" href="./manifest.webmanifest?v=47"><meta name="color-scheme" content="dark light">
+<link rel="manifest" href="./manifest.webmanifest?v=48"><meta name="color-scheme" content="dark light">
 <title>Street Akva</title>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ab .b{flex-direction:column;gap:3px;font-size:12px;text-shadow:0 1px 3px #000}
 #ab .b::before{content:attr(data-letter);font:900 22px/1 system-ui;color:white}
@@ -125,7 +125,7 @@ body.ttl #muteBtn{top:calc(8px + env(safe-area-inset-top,0px))}
 <div id="panel47" hidden><article><header><span id="title47"></span><button id="quit47">Voltar</button></header><div id="body47"></div><p id="info47" role="status"></p></article></div>
 <div id="boot47">Carregando Street Akva…</div>
 <script>
-function recover47(){const el=document.getElementById('boot47');if(el)el.innerHTML='O jogo demorou para abrir. <a href="./index.html?v=47&leve=1">Tentar em modo leve</a>'}
+function recover47(){const el=document.getElementById('boot47');if(el)el.innerHTML='O jogo demorou para abrir. <a href="./index.html?v=48&leve=1">Tentar em modo leve</a>'}
 setTimeout(recover47,18000)
 </script>
 <div id="ctl"><div class="pad" id="dp"><span></span><div class="b" data-k="up">▲</div><span></span><div class="b" data-k="left">◀</div><div class="b" data-k="down">▼</div><div class="b" data-k="right">▶</div></div>
@@ -139,7 +139,7 @@ setTimeout(recover47,18000)
 #vKinds .m,#vTeam .m{margin:5px 0;font-size:13px}#vTeam button,#vKinds button{padding:10px}
 #vTeam h2,#vKinds h2{color:#ffd34b}#code36{font-size:22px}
 @media(orientation:landscape){body #ov.tt #vMenu #history30{grid-column:span 1!important}}
-</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V47</div>
+</style><button id="leave38">SAIR</button><button hidden id="duo38">DUPLA • U</button><button id="tag36" hidden>TROCAR</button><button id="menuBtn">☰ MENU</button><button id="pauseBtn" aria-label="Menu">☰ MENU</button><div id="ver">V48</div>
 <div id="ov"><div class="card">
  <style>
 #ov.tt .card{width:min(760px,100%);background:linear-gradient(160deg,#11172bf5,#060917f7);border:1px solid #7e91bd6b;box-shadow:0 8px 32px #04040dad;padding:9px;border-radius:18px}
@@ -252,6 +252,7 @@ setTimeout(recover47,18000)
 <label>Tamanho<input type="range" min="70" max="125" data-opt="scale"><span></span></label>
 <label>Altura<input type="range" min="0" max="65" data-opt="lift"><span></span></label>
 <label>Margem<input type="range" min="0" max="55" data-opt="inset"><span></span></label>
+<label>Torcida animada<input type="checkbox" data-opt="crowd"></label>
 <label>Modo leve • 30 FPS<input type="checkbox" data-opt="low"></label>
 <label>Direcional • horizontal<input type="range" min="0" max="75" data-opt="dirX"><span></span></label><label>Direcional • altura<input type="range" min="0" max="68" data-opt="dirY"><span></span></label><label>Direcional • tamanho<input type="range" min="75" max="115" data-opt="dirS"><span></span></label><label>Golpes • horizontal<input type="range" min="-75" max="0" data-opt="atkX"><span></span></label><label>Golpes • altura<input type="range" min="0" max="68" data-opt="atkY"><span></span></label><label>Golpes • tamanho<input type="range" min="75" max="115" data-opt="atkS"><span></span></label><label>Narração em português<input type="checkbox" data-opt="voice"></label>
 <label>Vibração<input type="checkbox" data-opt="vibe"></label>
@@ -1587,7 +1588,7 @@ function draw(){if(watch38){drawWatch38();return}if(replay38())return;if(rush37&
  if(G.tw>=72){ctx.fillStyle='#080d1bdc';ctx.fillRect(x+6,y+4,43,13);txt(styles30[i][1],x+27,y+14,10,'#ffdc69')}ctx.fillStyle='#fff';let fs=G.dense?11:(G.mid?12:G.big&&G.tw>=116?14:9);ctx.font='bold '+fs+'px system-ui';if(G.dense){while(ctx.measureText(D.F[i].name).width>G.tw-12&&fs>7){fs--;ctx.font='bold '+fs+'px system-ui'}}ctx.textAlign='center';ctx.fillText(D.F[i].name,x+G.tw/2,y+(G.dense?G.th-9:G.mid?fh+28:G.big?fh+34:72))}
   return}
  ctx.save();if(shake>0){ctx.translate(Math.sin(shake*4)*shake*.6,Math.cos(shake)*2);if(!paused)shake--}
- if(passage&&mode==="fight")drawPassage();else{ctx.drawImage(bg,0,0,W,320);if(brokenRails&&bgIdx===2)rubble();
+ if(passage&&mode==="fight")drawPassage();else{ctx.drawImage(bg,0,0,W,320);crowd48();if(brokenRails&&bgIdx===2)rubble();
  drawBHback();[F1,F2].sort((a,b)=>Number(a.act==="grip40")-Number(b.act==="grip40")||a.x-b.x).forEach(drawF);drawBH();drawShots()}ctx.restore();
  if(mode==='fight'&&!rush37)for(const a of field37()){
  if(a.combo>=2&&net.on&&a.confirm38>0)txt(a.combo+' GOLPES',Math.max(75,Math.min(525,a.x)),111,14,'#ffce4a')
@@ -1759,7 +1760,7 @@ const Mus=(()=>{let ac=null,mg=null,nz=null,on=true,bpm=144,next=0,step=0,tm=nul
 const $=id=>document.getElementById(id);
 // Local highlights store poses, not video frames.
 let film38=[],play38=null,prev38='',lastCapture38=0,live38=null,watch38=null,viewers38=new Set(),end38=0;
-const cfg38={dirX:0,dirY:0,dirS:100,atkX:0,atkY:0,atkS:100,scale:100,lift:0,inset:0,low:false,voice:true,vibe:true};
+const cfg38={dirX:0,dirY:0,dirS:100,atkX:0,atkY:0,atkS:100,scale:100,lift:0,inset:0,crowd:true,low:false,voice:true,vibe:true};
 try{Object.assign(cfg38,JSON.parse(localStorage.getItem('sa38')||'{}'))}catch{}
 function options38(){controls47();
  const root=document.documentElement.style;
@@ -1777,9 +1778,61 @@ function say38(s){
  if(!cfg38.voice||!Mus.on||!window.speechSynthesis)return;
  try{const u=new SpeechSynthesisUtterance(s);u.lang='pt-BR';u.rate=1.12;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}
 }
+let stands48=null;
+function entrants48(){
+ const ids=(T?.duel?field36():roster37()).filter(Boolean).map(f=>f.i);
+ if(T?.pcGuest&&room47?.n===8)for(const p of room47.players)ids.push(p.pick);
+ return ids
+}
+function crowd48(frame){
+ if(!cfg38.crowd||story.on)return;
+ const stage=frame?.b??bgIdx,ids=frame?.ids??(frame?frame.f.map(f=>f[0]):entrants48());
+ const key=[stage,cfg38.low,...ids].join('/');
+ if(stands48?.key!==key){
+  const pool=D.F.map((d,i)=>i).filter(i=>!D.F[i].hid&&!ids.includes(i));
+  const seats=[
+   [[40,226],[90,220],[137,216],[187,214],[420,214],[468,216],[517,220],[563,226]],
+   [[46,232],[107,225],[174,218],[235,214],[365,214],[426,218],[493,225],[554,232]],
+   [[37,231],[97,228],[146,224],[203,228],[268,231],[325,231],[380,228],[440,228]],
+   [[35,237],[89,229],[148,222],[203,218],[355,218],[411,222],[468,229],[574,237]]
+  ][stage]||[];
+  const fans=[];
+  seats.forEach(([x,y],k)=>{
+   if(!pool.length||cfg38.low&&k%2!==+(k>=4))return;
+   const i=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+   fans.push({i,x:x+Math.random()*8-4,y,phase:Math.random()*6,k})
+  });
+  stands48={key,fans,time:0}
+ }
+ const s=stands48;
+ if(!paused||!s.time)s.time=performance.now()/1000;
+ const t=s.time,r=frame?(frame.rush?.[0]??-1):(rush37?.t??-1);
+ if(r>156)return;
+ const actions=frame?frame.f.map(f=>f[4]):field37().filter(Boolean).map(f=>f.win?'win':f.act);
+ const finish=actions.some(a=>a==='ko'||a==='win');
+ const big=finish||actions.some(a=>['special','grip40','held40','land40'].includes(a));
+ if(big||actions.includes('hit'))s.until=t+(big ? .63 : .28);
+ ctx.save();ctx.globalAlpha=.87;
+ for(const {i,x,y,phase,k} of s.fans){
+  const d=D.F[i],a=d.act,side=x<300?-1:1;
+  const flee=Math.max(0,r-24-phase*4),px=x+side*flee*3.4;
+  if(px<-35||px>635||!FI[i]?.width)continue;
+  const cheer=t<s.until&&r<0,beat=Math.sin(t*12+phase);
+  const talk=!cheer&&r<0&&Math.sin(t*.85+Math.floor(k/2)*2)>.72;
+  const face=flee?side:talk?(k%2?-1:1):-side;
+  const walk=a.walk,step=walk?.[Math.floor(flee/5)%walk.length];
+  const relaxed=[4,5,13,14].includes(i);
+  const rest=relaxed?a.win:a.idle;
+  const pose=flee?step:cheer&&beat>-.45?(relaxed?a.idle:a.win??a.idle):rest;
+  const hop=flee?Math.abs(beat)*3:cheer?Math.max(0,beat)*(finish?9:big?6:3):0;
+  const scale=(.39+(y-210)*.0035)*(1+.012*Math.sin(t*3+phase));
+  ttSprite(i,px,y-hop,scale,face,d.fr[pose]?pose:0)
+ }
+ ctx.restore()
+}
 function arena38(){
  const list=field37().filter(Boolean);
- return {b:bgIdx,ms:T?Math.ceil(T.time/60):timer,tag:T?.cup?stage38(T):T?'DUPLAS':'ROUND '+round,
+ return {ids:entrants48(),b:bgIdx,ms:T?Math.ceil(T.time/60):timer,tag:T?.cup?stage38(T):T?'DUPLAS':'ROUND '+round,
  f:list.map(f=>[f.i,Math.round(f.x),Math.round(f.y),f.face,f.act,f.t,!!f.crouch,f.hp,f.kt||0,f.wt||0,f.team??(f===F1?0:1),f.slot??(f===F1?0:1),!!f.alt,f.pw||0]),
  sh:shots.slice(0,8).map(s=>[s.x,s.y,s.col]),rush:rush37?[rush37.t,rush37.dir]:null}
 }
@@ -1791,7 +1844,7 @@ function paint38(a,slow,u=0){
   const z=1.07+.29*Math.sin(u*1.85);
   ctx.translate(-Math.max(0,Math.min(600*(z-1),focus[1]*z-300)),(1-z)*250);ctx.scale(z,z)
  }
- ctx.drawImage(BG[a.b],0,0,600,320);
+ ctx.drawImage(BG[a.b],0,0,600,320);crowd48(a);
  if(a.rush)horses37(0,...a.rush);
  a.f.slice().sort((u,v)=>Number(u[4]==="grip40")-Number(v[4]==="grip40")).forEach(([i,x,y,face,act,t,crouch,hp,kt,wt,team,slot,alt,pw])=>{
   if(!D.F[i]||(!hp&&kt>60))return;
@@ -1827,7 +1880,7 @@ function paint38(a,slow,u=0){
   if(a.winner)txt(a.winner,300,157,23,'#ffce44');if(a.rush&&a.rush[0]<190)txt(a.rush[0]<160?'PREPARAR PARA A CARGA!':'CARGAAAAAAA!',300,134,24,'#ffdd44')
  }
 }
-function resetFilm38(){film38=[];play38=null;end38=0;prev38=''}
+function resetFilm38(){stands48=null;film38=[];play38=null;end38=0;prev38=''}
 function replay38(){
  if(!play38||mode==='fight'||mode==='dialog'||mode==='select'||mode==='menu')return false;
  const u=(performance.now()-play38.at)/1950;
@@ -2107,7 +2160,7 @@ function scene37(){document.body.classList.add('charge37');
  ctx.save();
  const jolt=t>163&&t<370?2.4:0;
  ctx.translate(Math.sin(t*2)*jolt,Math.sin(t*1.6)*jolt);
- ctx.drawImage(bg,-4,-4,608,328);
+ ctx.drawImage(bg,-4,-4,608,328);crowd48();
  const fade=Math.min(1,t/12,(392-t)/22);
  ctx.fillStyle='rgba(22,10,16,'+.48*fade+')';ctx.fillRect(-4,-4,608,328);
  if(t<183){
@@ -2649,7 +2702,7 @@ function accept36(s){
 function hud36(){
  const t=T;
  if(t.cup&&(t.start>65||t.champ!=null)){bracket38(t);return}
- ctx.save();if(shake>0){ctx.translate(Math.sin(shake*4)*shake*.6,Math.cos(shake)*2);if(!paused)shake--}ctx.drawImage(bg,0,0,600,320);
+ ctx.save();if(shake>0){ctx.translate(Math.sin(shake*4)*shake*.6,Math.cos(shake)*2);if(!paused)shake--}ctx.drawImage(bg,0,0,600,320);crowd48();
  const fighters=field36().slice().sort((a,b)=>Number(a.act==="grip40")-Number(b.act==="grip40")||Number(a===me36())-Number(b===me36()));
  for(const f of fighters){
   if(!f.hp&&f.kt>60)continue;
@@ -3106,7 +3159,7 @@ function lobby47(){
   if(d.n===4)item47(p.team?'Vermelho':'Azul',()=>send47({switch:true}),'',row)
   item47(p.ok?'Cancelar':'PRONTO',()=>send47({ready:true}),'gold47',row)
   if(d.code!=='PUBLIC')item47('Convidar • '+d.code,async()=>{
-   const url='https://leonardoufpamat-sketch.github.io/STREETAKVA/index.html?v=47#arena='+d.code
+   const url='https://leonardoufpamat-sketch.github.io/STREETAKVA/index.html?v=48#arena='+d.code
    try{if(navigator.share)await navigator.share({title:'Street Akva',url});else{await navigator.clipboard.writeText(url);info47.textContent='Link copiado'}}catch{}
   })
   info47.textContent=old||d.players.length+' de '+d.n+' • '+(d.n===4?'Toque na cor para trocar de time. Se estiver cheio, os dois devem tocar no nome um do outro.':'Escolha o lutador e confirme.')
