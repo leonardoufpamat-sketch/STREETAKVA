@@ -137,6 +137,11 @@ function httpServer(local){
    return fs.createReadStream('.'+path).pipe(res)
   }
   if(local&&path==='/workers')return res.end('<!doctype html><style>body{margin:0;display:flex}iframe{width:48vw;height:85vh;border:0}</style><iframe src="/engine/game/#central"></iframe><iframe src="/engine/game/#central"></iframe>')
+  if(path==='/kart-health')return res.end('kart57')
+  if(['/kart.html','/kart56.png','/pista57.png','/assets47/paquito52.png'].includes(path)){
+   res.setHeader('Content-Type',path.endsWith('.png')?'image/png':'text/html; charset=utf-8')
+   return fs.createReadStream('.'+path).pipe(res)
+  }
   if(path==='/health')return res.end(engines.size===2?'ready':'starting')
   if(path.endsWith('/peerjs.min.js')){res.setHeader('Content-Type','application/javascript');return res.end(fs.readFileSync('peerjs.min.js'))}
   if(['/manifest.webmanifest','/apple-touch-icon.png','/icons/akva-32.png','/icons/akva-180.png','/icons/akva-192.png','/icons/akva-512.png'].includes(path)&&fs.existsSync('.'+path)){res.setHeader('Content-Type',path.endsWith('png')?'image/png':'application/manifest+json');return res.end(fs.readFileSync('.'+path))}
@@ -146,7 +151,9 @@ function httpServer(local){
   res.writeHead(404);res.end()
  })
  srv.on('upgrade',(req,sock,head)=>{
-  if(req.url!=='/ws'||![...['http://','https://'].map(x=>x+req.headers.host),...local?[]:['https://leonardoufpamat-sketch.github.io']].includes(req.headers.origin))return sock.destroy()
+  if(![...['http://','https://'].map(x=>x+req.headers.host),...local?[]:['https://leonardoufpamat-sketch.github.io']].includes(req.headers.origin))return sock.destroy()
+  if(!local&&req.url==='/kart')return require('./kart.js')(req,sock,head)
+  if(req.url!=='/ws')return sock.destroy()
   wss.handleUpgrade(req,sock,head,ws=>{
    ws.on('error',()=>ws.terminate())
    if(local){
