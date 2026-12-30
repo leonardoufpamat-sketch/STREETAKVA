@@ -30,10 +30,28 @@ input{width:14cqw;font:bold 2.4cqw system-ui;border-radius:1cqw;text-align:cente
 <nav id="actions"><a href="./index.html">‹ MENU</a><button id="track">PISTA ›</button><button id="cc">100 cc</button><button id="cup">GP</button><button id="online">ONLINE</button><button id="again"  hidden>PILOTOS</button><button class="primary" id="go" disabled>CARREGANDO…</button></nav>
 <div hidden id="drive"><button id="left" aria-label="Esquerda">◀︎</button><button id="right" aria-label="Direita">▶︎</button><button id="item">ITEM</button><button id="drift">DRIFT</button><button id="power">PODER</button></div><button hidden id="pause">Ⅱ</button><section id="room" hidden><b>AKVA KART  /  ONLINE</b><p id="status"></p><div><button id="create">CRIAR SALA</button><input id="code" inputmode="numeric" maxlength="6" placeholder="Código"><button id="join">ENTRAR</button></div><div><button id="cancel">VOLTAR</button><button id="launch" class="primary" hidden>LARGAR</button></div></section></main>
 
-<script src="./three160.min.js"></script><script src="./kart3d.js?v=60"></script><script src="./peerjs.min.js"></script><script>
+<script src="./three160.min.js"></script><script src="./kart3d.js?v=61"></script><script src="./peerjs.min.js"></script><script>
 'use strict'
 const $=id=>document.getElementById(id),canvas=$('screen'),c=canvas.getContext('2d'),pilots=['KELVIN','MOISÉS','COHEN','MARLLO'],colors=['#ff4743','#3eaaff','#ffcb32','#6edf49'],powers=['DISPARADA','TROCA DE SELA','ESCOLTA','DOSE DUPLA'],details=['Turbo de 3 segundos','Freia o rival à frente e dá turbo','Escudo e velocidade por 4 segundos','Dois turbos seguidos'],
 sheet=new Image(),sky=new Image(),L=720,finish=L*3,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sin=Math.sin,keys=new Set()
+const sheets=[sheet,new Image(),new Image(),new Image()]
+const skills=[0,1,2,3]
+for(const [name,color,power,skill] of [
+ ['CARVALHO','#46e5cd','RAJADA AKVA',0],
+ ['SANTOS JR.','#ffa14b','SAX RELÂMPAGO',1],
+ ['PORPINO','#c493ff','TOMA TEU NESCAU',3],
+ ['BERKLLEY','#c8d9eb','GOLPE DO P1',2],
+ ['LUCAS PINHEIRO','#41e5fc','MARRETADA',1],
+ ['PARAGUAÇU','#ff6878','O VELHO HOMEM VOLTOU',0],
+ ['DE OLIVEIRA','#8acaff','VENENO DE ESCORPIÃO',1],
+ ['MARCO ANTÔNIO','#ff9049','SEQUÊNCIA DA QUARTILHARIA',3],
+ ['DANIEL LIMA','#ee99ff','CAPITÃO CUECA',2],
+ ['MAURO LIMA','#93ed71','MINISTÉRIO DA EDUCAÇÃO',2],
+ ['FILIPE','#79aaff','MODO ASSUNÇÃO',3],
+ ['MOTO-TÁXI','#ffe341','CAPACETADA',0]
+]){
+ pilots.push(name);colors.push(color);powers.push(power);skills.push(skill);details.push(details[skill])
+}
 let mode='loading',pick=0,player,cars,clock=0,now=0,last=0,smoke=[],message='',until=0,best=0,audio,engine,gain
 try{best=+localStorage.akvaTime||0}catch{}
 function sound(){
@@ -56,20 +74,25 @@ function set(m){
 function say(s){message=s;until=clock+1.3}
 function start(){
  sound();setup();firstFinish=0;loots=[];events=[];marks=[];set('race');clock=-3;until=-3;smoke=[]
- cars=[0,1,2,3].map(j=>({i:(pick+j)%4,x:[-.29,.29,-.33,.33][j],s:[0,0,6,6][j],v:0,turn:0,jump:0,boost:0,shield:0,cd:4+j*1.35,slow:0,charge:0,bump:0,second:0,spin:0,item:0,draft:false,mark:0,gas:0,look:0,laps:[],lastLap:0,gaps:[],until:0}))
+ const grid=[pick,...remote.keys()]
+ for(let offset=1;grid.length<4;offset++){
+ const id=(pick+offset)%pilots.length
+ if(!grid.includes(id))grid.push(id)
+ }
+ cars=grid.map((i,j)=>({i,x:[-.29,.29,-.33,.33][j],s:[0,0,6,6][j],v:0,turn:0,jump:0,boost:0,shield:0,cd:4+j*1.35,slow:0,charge:0,bump:0,second:0,spin:0,item:0,draft:false,mark:0,gas:0,look:0,laps:[],lastLap:0,gaps:[],until:0}))
  player=cars[0];beep(400)
 }
 function activate(p){
  if(p.cd>0||clock<0||p.time)return
  p.cd=10
- if(p.i===0)p.boost=3
- if(p.i===1){
+ if(skills[p.i]===0)p.boost=3
+ if(skills[p.i]===1){
  const target=cars.filter(q=>q.s>p.s&&!q.time&&!q.shield).sort((a,b)=>a.s-b.s)[0]
- if(target){target.slow=1.65;if(target===player)say('MOISÉS • TROCA DE SELA')}
+ if(target){target.slow=1.65;if(target===player)say(pilots[p.i]+' • '+powers[p.i])}
  p.boost=target?1.8:3
  }
- if(p.i===2){p.shield=4;p.boost=2.2}
- if(p.i===3){p.boost=1.6;p.second=2.3}
+ if(skills[p.i]===2){p.shield=4;p.boost=2.2}
+ if(skills[p.i]===3){p.boost=1.6;p.second=2.3}
  if(p===player){beep(800);say(powers[p.i])}
 }
 function press(id){
@@ -92,7 +115,8 @@ canvas.onpointerdown=e=>{
  if(mode!=='garage'||!$('room').hidden)return
  let r=canvas.getBoundingClientRect(),vert=r.height>r.width
  const x=960*(vert?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width),y=480*(vert?(r.right-e.clientX)/r.width:(e.clientY-r.top)/r.height)
- if(x>=40&&x<920&&y>93&&y<354)pick=Math.floor((x-40)/220)
+ if(y<94&&x>=387&&x<=617)pick=(pick+pilots.length+(x<502?-4:4))%pilots.length
+ if(x>=40&&x<920&&y>93&&y<354)pick=4*Math.floor(pick/4)+Math.floor((x-40)/220)
 }
 const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'drift',ShiftRight:'drift',Space:'power',KeyE:'item'}
 onkeydown=e=>{
@@ -100,7 +124,7 @@ onkeydown=e=>{
  if(!network&&e.code==='Escape'&&['race','pause'].includes(mode))return set(mode==='race'?'pause':'race')
  if(e.code==='Enter'&&mode!=='race'&&mode!=='loading'){e.preventDefault();$('go').click();return}
  let id=bindings[e.code];if(!id)return;e.preventDefault()
- if(mode==='garage')pick=(pick+(id==='left'?3:id==='right'?1:0))%4
+ if(mode==='garage')pick=(pick+(id==='left'?pilots.length-1:id==='right'?1:0))%pilots.length
  else press(id)
 }
 onkeyup=e=>{if(bindings[e.code])release(bindings[e.code])}
@@ -133,7 +157,7 @@ function setup(){world3.reset();
  }catch{best=0}
 }
 function begin(){
- if(mode==='garage'){stage=0;points=[0,0,0,0]}
+ if(mode==='garage'){stage=0;points=Array(pilots.length).fill(0)}
  else if(cup&&stage<4){stage++;track=stage}
  else if(cup){stage=track=0;points.fill(0)}
  start()
@@ -179,7 +203,7 @@ function advance(dt){
  const dir=human?Number(control.has('right'))-Number(control.has('left')):0
  if(old<0&&(!human?Math.random()<.21:p.launch)){p.v=22;p.boost=1.4;hint(p,'LARGADA PERFEITA')}
  for(const k of ['cd','slow','boost','shield','jump','bump','second','gas','spin','look'])p[k]=Math.max(0,p[k]-dt)
- if(p.i===3&&p.second>0&&p.second<=dt){p.boost=1.6;p.second=0}
+ if(skills[p.i]===3&&p.second>0&&p.second<=dt){p.boost=1.6;p.second=0}
  if(!human){if(!p.cd&&Math.abs(b)<.86)activate(p);if(p.item&&clock>p.hold)use(p)}
  const ahead=cars.filter(q=>!q.time&&q.s>p.s&&q.s-p.s<23).sort((a,z)=>a.s-z.s)[0]
  p.draft=!!ahead&&ahead.s-p.s>2.6&&Math.abs(p.x-ahead.x)<.21
@@ -203,7 +227,7 @@ function advance(dt){
  const steer=p.spin?0:human?dir:clamp((lane-p.x)*3+b*.63,-1,1)
  p.turn+=(steer-p.turn)*Math.min(1,dt*(drifting?5:8))
  p.x=clamp(p.x+dt*(p.turn*(drifting?1.54:1.18)-b*.71*p.v/32),-1.08,1.08)
- const target=((human?33:28.3+cc*1.2+p.i*.4)*[.8,1,1.22][cc]+(p.boost?13:0)+(p.draft?5:0)-(drifting?2:0))
+ const target=((human?33:28.3+cc*1.2+(p.i%4)*.4)*[.8,1,1.22][cc]+(p.boost?13:0)+(p.draft?5:0)-(drifting?2:0))
  p.v+=(target*(p.slow?.36:Math.abs(p.x)>.86&&!p.shield?.52:track===3&&drifting?.92:1)-p.v)*dt*2.25
  const prev=p.s;p.s+=dt*p.v
  if(p.charge&&p.s-p.mark>1){marks.push({s:p.s,x:p.x});p.mark=p.s}
@@ -227,7 +251,7 @@ function advance(dt){
  if((a.s-b.s)*a.gaps[b.i]<0){
  const leader=a.s>b.s?a:b
  if(!leader.look&&clock>3&&Math.abs(a.x-b.x)>.25){
- leader.look=.68;hint(leader,['FOI SEM QUERER!','CADÊ MEU CAVALO?','COM LICENÇA!','HOJE EU TÔ BEM!'][leader.i])
+ leader.look=.68;hint(leader,['FOI SEM QUERER!','CADÊ MEU CAVALO?','COM LICENÇA!','HOJE EU TÔ BEM!'][leader.i]||powers[leader.i])
  }}
  a.gaps[b.i]=a.s-b.s
  if(Math.abs(a.s-b.s)>2.35||Math.abs(a.x-b.x)>.29||a.bump||b.bump)continue
@@ -342,8 +366,8 @@ function direct(n){
  link.on('data',d=>{
  if(network!==n||!d)return
  if(id===undefined){
- if(mode!=='garage'||!Number.isInteger(d.join)||d.join<0||d.join>3||n.links.has(d.join)||d.join===pick){
- link.send({reject:mode!=='garage'?'Corrida em andamento':'Piloto ocupado. Escolha outro na garagem.'});return}
+ if(mode!=='garage'||!Number.isInteger(d.join)||d.join<0||d.join>=pilots.length||n.links.size>=3||n.links.has(d.join)||d.join===pick){
+ link.send({reject:mode!=='garage'?'Corrida em andamento':n.links.size>=3?'Sala cheia.':'Piloto ocupado. Escolha outro na garagem.'});return}
  id=d.join;n.links.set(id,link);n.receive({join:id})
  }else if(Array.isArray(d.keys))n.receive({id,keys:d.keys.slice(0,6),action:d.action})
  })
@@ -380,10 +404,10 @@ function effects(q,x,y,s){
  if(q.charge>.25)rect(x+k*(61+31*t)*s,y+t*32*s,7*s,5*s,col)
  if(q.boost){
  const r=56+t*58
- if(q.i===1)oval(x+sin(j)*r*s,y-r*s,6*s,6*s,'#2aeaff')
- if(q.i===3)label('+',x+k*r*s,y-t*170*s,23*s,'#61ff78')
- if(q.i===0)poly('#ff6022',x+k*26*s,y-15*s,x+k*12*s,y-15*s,x+k*19*s,y+t*72*s)
- if(q.i===2)label('✦',x+k*r*s,y-t*160*s,22*s,gold)
+ if(skills[q.i]===1)oval(x+sin(j)*r*s,y-r*s,6*s,6*s,'#2aeaff')
+ if(skills[q.i]===3)label('+',x+k*r*s,y-t*170*s,23*s,'#61ff78')
+ if(skills[q.i]===0)poly('#ff6022',x+k*26*s,y-15*s,x+k*12*s,y-15*s,x+k*19*s,y+t*72*s)
+ if(skills[q.i]===2)label('✦',x+k*r*s,y-t*160*s,22*s,gold)
  }
  }
 }
@@ -428,20 +452,20 @@ function result(){
  const x=155+215*i,y=221
  c.save();c.translate(x,y);if(!i){
  const u=now*.005
- if(q.i===0)c.translate(0,-Math.abs(sin(u))*21)
- if(q.i===1)c.translate(18*sin(u),-6)
- if(q.i===2){c.rotate(.12*sin(u));for(let j=0;j<6;j++)label('✦',83*sin(u+j),-74+60*Math.cos(u+j),16,gold)}
- if(q.i===3){c.translate(0,-8);c.scale(1+.08*sin(u),1-.05*sin(u))}
+ if(skills[q.i]===0)c.translate(0,-Math.abs(sin(u))*21)
+ if(skills[q.i]===1)c.translate(18*sin(u),-6)
+ if(skills[q.i]===2){c.rotate(.12*sin(u));for(let j=0;j<6;j++)label('✦',83*sin(u+j),-74+60*Math.cos(u+j),16,gold)}
+ if(skills[q.i]===3){c.translate(0,-8);c.scale(1+.08*sin(u),1-.05*sin(u))}
  }else if(i===3){
  c.translate(0,6+3*sin(now*.004))
  c.rotate(-.22)
  for(let j=0;j<3;j++)oval(21*j-26,-25-(now*.06+j*26)%92,10+j*3,12,'#99a2b766')
  }
- c.rotate((i?1:-1)*sin(now*.003+q.i)*(.03+q.i*.016)+(i===3?.17:0))
- if(!i){label(['⚡','14','★','✚'][q.i],0,-136,24,colors[q.i])}
+ c.rotate((i?1:-1)*sin(now*.003+q.i)*(.03+(q.i%4)*.016)+(i===3?.17:0))
+ if(!i){label(q.i>=4?'★':['⚡','14','★','✚'][skills[q.i]],0,-136,24,colors[q.i])}
  kart(q.i,i===3?1:0,0,0,i?125:147);c.restore()
  rect(x-100,230,200,54,q===player?gold:dark)
- label((i+1)+'º '+pilots[q.i],x,252,20,q===player?dark:'white')
+ label((i+1)+'º '+pilots[q.i],x,252,20,q===player?dark:'white','center',180)
  label(cup?points[q.i]+' PTS':q.time?time(q.time):'EM PISTA',x,275,17,q===player?dark:gold)
  })
  label(player.laps.map((v,j)=>'V'+(j+1)+'  '+time(v)).join('    •    '),480,329,21)
@@ -455,9 +479,18 @@ function label(t,x,y,size,color='#fff',align='center',max=940){
  c.fillStyle=color;c.font='italic 1000 '+size+'px Arial, sans-serif';c.textAlign=align;c.fillText(t,x,y,max)
 }
 const gold='#ffcf31',dark='#091429'
-function kart(i,dir,x,y,w){
+const cells=Array.from({length:12},(_,row)=>[0,1,2,3].map(col=>[col*328,row%4*300+5,327,290]))
+function drawPose(ctx,i,dir,x,y,w,h){
+ if(i<4){
  const a=[0,330,656,984,1312],b=[0,294,590,899,1199]
- c.drawImage(sheet,a[dir],b[i],a[dir+1]-a[dir],b[i+1]-b[i],x-w/2,y-w*.92,w,w*.92)
+ ctx.drawImage(sheet,a[dir],b[i],a[dir+1]-a[dir],b[i+1]-b[i],x,y,w,h)
+ return
+ }
+ const [u,v,r,t]=cells[i-4][dir],scale=Math.min(w/r,h/t)
+ ctx.drawImage(sheets[Math.floor(i/4)],u,v,r,t,x+(w-r*scale)/2,y+h-t*scale,r*scale,t*scale)
+}
+function kart(i,dir,x,y,w){
+ drawPose(c,i,dir,x-w/2,y-w*.92,w,w*.92)
  if(i===2){
  const X=x+w*[.145,.003,.182,-.18][dir],Y=y-w*[.225,.27,.27,.27][dir]
  oval(X,Y,w*.09,w*.09,'#ffdc65');oval(X,Y,w*.079,w*.079,'#292032')
@@ -472,15 +505,22 @@ function garage(){
  label('GP DA CAVALARIA',913,43,21,gold,'right')
  $('cc').textContent=(cc+1)*50+' cc';$('cup').textContent=cup?'GP ✓':'CAMPEONATO'
  label(cup?'CAMPEONATO   /   5 PROVAS':names[track].toUpperCase()+'   /   3 VOLTAS',913,71,17,'white','right')
- for(let i=0;i<4;i++){
- const x=150+220*i,on=pick===i
+ const page=Math.floor(pick/4)
+ for(const side of [-1,1]){
+ const x=502+side*82
+ rect(x-27,20,54,54,'#263853')
+ label(side<0?'‹':'›',x,61,44,gold)
+ }
+ label((page+1)+' / '+pilots.length/4,502,55,22)
+ for(let j=0;j<4;j++){
+ const i=4*page+j,x=150+220*j,on=pick===i
  const g=c.createLinearGradient(0,103,0,347);g.addColorStop(0,on?colors[i]:'#253554');g.addColorStop(1,'#081227')
  poly(g,x-89,102,x+107,102,x+89,347,x-107,347)
  rect(x-107,343,196,4,on?gold:'#657289')
  oval(x,281,84,12,'#070d1d')
  kart(i,0,x,289+(on?4*sin(now*.004):0),on?209:174)
- label(pilots[i],x-4,309,25,on?gold:'white')
- label(powers[i],x-5,332,15,colors[i])
+ label(pilots[i],x-4,309,25,on?gold:'white','center',180)
+ label(powers[i],x-5,332,15,colors[i],'center',180)
  }
  label(details[pick],480,376,20,gold)
  label(navigator.maxTouchPoints?'Aceleração automática   •   Segure DRIFT ao virar e solte para ganhar turbo':'Aceleração automática   •   ← →  Virar   •   Shift  Drift   •   E  Item   •   Espaço  Poder',480,402,16)
@@ -499,7 +539,7 @@ function race(){
  rect(731,16,128,43,dark);label(Math.round(p.v*3.6)+' km/h',795,45,21)
  if(clock<0)label(Math.ceil(-clock),480,226,100,gold)
  else if(clock<.8){rect(319,65,322,39,dark);label(clock<.8?'VAI!':message,480,93,23,gold,'center',308)}
- rect(372,446,216,23,dark);rect(372,441,216*(1-p.cd/10),5,gold);label(powers[p.i],480,464,16)
+ rect(372,446,216,23,dark);rect(372,441,216*(1-p.cd/10),5,gold);label(powers[p.i],480,464,16,gold,'center',180)
  $('power').disabled=p.cd>0||clock<0;$('power').textContent=p.cd>0?Math.ceil(p.cd)+'s':'PODER'
 }
 function frame(t){
@@ -524,5 +564,5 @@ function frame(t){
  }
  requestAnimationFrame(frame)
 }
-Promise.all([['kart56.png',sheet],['assets47/c459e139de36ef22.jpeg',sky]].map(([url,img])=>new Promise((ok,bad)=>{img.onload=ok;img.onerror=bad;img.src=url}))).then(()=>{$('go').disabled=false;setup();set('garage');requestAnimationFrame(frame)}).catch(()=>{$('go').textContent='TENTAR DE NOVO';$('go').disabled=false;$('go').onclick=()=>location.reload()})
+Promise.all([['kart56.png',sheet],...sheets.slice(1).map((img,j)=>['grid61-'+j+'.webp',img]),['assets47/c459e139de36ef22.jpeg',sky]].map(([url,img])=>new Promise((ok,bad)=>{img.onload=ok;img.onerror=bad;img.src=url}))).then(()=>{$('go').disabled=false;setup();set('garage');requestAnimationFrame(frame)}).catch(()=>{$('go').textContent='TENTAR DE NOVO';$('go').disabled=false;$('go').onclick=()=>location.reload()})
 </script></html>

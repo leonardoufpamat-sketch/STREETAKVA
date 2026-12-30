@@ -264,7 +264,7 @@ function build(){
  }
  const extent=route.reduce((n,p)=>Math.max(n,Math.abs(p.v.x),Math.abs(p.v.z)),1)
  mapPts=Array.from({length:120},(_,i)=>{const v=at(i*6);return[116+v.x*69/extent,145+v.z*56/extent]})
- drivers=pilots.map((_,i)=>driver(i));props=[];signs=[];effects3=[]
+ drivers=[];for(const q of cars)drivers[q.i]=driver(q.i);props=[];signs=[];effects3=[]
  for(const [s,x,k] of course){
  const g=place(group(scene),s,x*7)
  if(k==='box'){
@@ -288,11 +288,10 @@ const poses=[]
 function pose(i,dir){
  const id=i*4+dir
  if(poses[id])return poses[id]
- const a=[0,330,656,984,1312],b=[0,294,590,899,1199]
  const frame=document.createElement('canvas')
  frame.width=328;frame.height=302
  const pen=frame.getContext('2d')
- pen.drawImage(sheet,a[dir],b[i],a[dir+1]-a[dir],b[i+1]-b[i],0,0,328,302)
+ drawPose(pen,i,dir,0,0,328,302)
  if(i===2){
   const x=164+328*[.145,.003,.182,-.18][dir],y=302-328*[.225,.27,.27,.27][dir]
   pen.fillStyle='#292032';pen.strokeStyle='#ffdc65';pen.lineWidth=3
@@ -393,7 +392,7 @@ function render(){
  if(q!==p&&w>23){let yy=y-w*1.36
  for(let k=0;k<3&&tags.some(([x,v])=>Math.abs(u-x)<96&&Math.abs(v-yy)<23);k++)yy-=27
  if(yy<62||(yy<125&&u>265&&u<695&&(clock<.8||p.draft||clock<p.until||p.charge>.35)))return
- tags.push([u,yy]);rect(u-46,yy-17,92,22,dark);label(pilots[q.i],u,yy,15,colors[q.i]);if(q.look)label(q.text,u,yy-21,16,gold,'center',195)}
+ tags.push([u,yy]);rect(u-46,yy-17,92,22,dark);label(pilots[q.i],u,yy,15,colors[q.i],"center",84);if(q.look)label(q.text,u,yy-21,16,gold,'center',195)}
  })
  }
  draws.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]())

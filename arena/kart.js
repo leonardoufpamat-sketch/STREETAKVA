@@ -18,7 +18,7 @@ function upgrade(req,sock,head){
    try{d=JSON.parse(buf)}catch{return s.close()}
    if(!d||typeof d!=='object')return
    if(!room){
-    if(!Number.isInteger(d.pick)||d.pick<0||d.pick>3)return s.close()
+    if(!Number.isInteger(d.pick)||d.pick<0||d.pick>=16)return s.close()
     id=d.pick
     if(d.create){
      if(rooms.size>=64)return reject('Servidor cheio.')
@@ -28,6 +28,7 @@ function upgrade(req,sock,head){
     }else{
      const r=rooms.get(d.code)
      if(!r||r.started)return reject('Sala inexistente ou já em corrida.')
+     if(r.members.size>=4)return reject("Sala cheia.")
      if(r.members.has(id))return reject('Piloto ocupado. Escolha outro na garagem.')
      room=r
     }
