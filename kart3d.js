@@ -3,7 +3,7 @@ const world3=(()=>{
 const T=THREE,pi=Math.PI,tau=2*pi,V=T.Vector3
 let renderer,scene,cam,route,drivers,signs,props,night,trees,level=-1,labels=[],effects3=[],fps=0,count=0,stamp=0
 const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,12,9),rock=new T.DodecahedronGeometry(.5),pipe=new T.CylinderGeometry(.5,.5,1,16),cone=new T.CylinderGeometry(.04,.5,1,10),ring=new T.TorusGeometry(.42,.08,6,20)
-const materials=new Map(),ink=0x111626,chrome=0xc3d1de,amber=0xffbd22
+const paint=new T.MeshPhongMaterial({specular:0x444452,shininess:32}),materials=new Map(),ink=0x111626,chrome=0xc3d1de,amber=0xffbd22
 function mat(color){
  if(typeof color==='object')return color
  if(!materials.has(color))materials.set(color,new T.MeshLambertMaterial({color}))
@@ -63,12 +63,32 @@ function place(g,s,x=0,h=0){
  g.rotation.order='YXZ';g.rotation.y=angle(s);g.rotation.x=Math.atan2(at(s+1).y-at(s-1).y,2)
  return g
 }
+function surface(){
+ const a=document.createElement('canvas');a.width=a.height=512
+ const c=a.getContext('2d'),im=c.createImageData(512,512)
+ let seed=137
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ for(let i=0;i<im.data.length;i+=4){
+ const n=175+80*rand()
+ im.data[i]=im.data[i+1]=im.data[i+2]=n;im.data[i+3]=255
+ }
+ c.putImageData(im,0,0)
+ for(let x of [56,101,231,281,411,456]){
+ const band=c.createLinearGradient(x-14,0,x+14,0)
+ band.addColorStop(0,'#0000');band.addColorStop(.5,'#0003');band.addColorStop(1,'#0000')
+ c.fillStyle=band;c.fillRect(x-14,0,28,512)
+ }
+ const tex=new T.CanvasTexture(a);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=1
+ return tex
+}
 function road(){
- const verts=[],cols=[]
+ const verts=[],cols=[],uv=[]
  function tri(a,b,d,color){const col=new T.Color(color);for(const p of [a,b,d]){verts.push(p.x,p.y,p.z);cols.push(col.r,col.g,col.b)}}
  function quad(i,u,v,col,h=0){
  const a=at(i,u),b=at(i,v),d=at(i+1,u),e=at(i+1,v)
  for(const p of [a,b,d,e])p.y+=h
+ const l=u/14+.5,r=v/14+.5,t=i/12,bottom=(i+1)/12
+ uv.push(l,t,r,t,l,bottom,l,bottom,r,t,r,bottom)
  tri(a,b,d,col);tri(d,b,e,col)
  }
  const sand=track===3
@@ -85,7 +105,8 @@ function road(){
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.computeVertexNormals()
- scene.add(new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ scene.add(new T.Mesh(geo,new T.MeshLambertMaterial({map:surface(),vertexColors:true,side:T.DoubleSide})))
  const arch=place(group(scene),0)
  for(const x of [-8,8]){box(arch,ink,x,3.7,0,.55,7.4,.65);box(arch,amber,x,3,.37,.23,6,.08)}
  box(arch,ink,0,7.1,0,17,1.85,.8);badge(arch,'AKVA   KART','#10182d','#ffd535',0,7,.42,10,1.65)
@@ -99,6 +120,16 @@ function build(){
  })
  scene=new T.Scene();cam=new T.PerspectiveCamera(58,2,.12,330)
  scene.background=new T.Color(night?0x121836:0x70caff)
+ const sky=new T.Mesh(new T.SphereGeometry(245,32,20),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,
+ uniforms:{high:{value:new T.Color(night?0x090d2b:0x1576db)},low:{value:new T.Color(night?0x724467:0xfff2dc)}},
+ vertexShader:'varying float elevation;void main(){elevation=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying float elevation;uniform vec3 high,low;void main(){
+ gl_FragColor=vec4(mix(low,high,smoothstep(-.13,.42,elevation)),1.);
+ #include <colorspace_fragment>
+ }`
+ }))
+ sky.name='sky';scene.add(sky)
  scene.fog=new T.Fog(night?0x262444:0xc3edff,32,night?105:158)
  scene.add(new T.HemisphereLight(night?0x94b9ff:0xfffaf1,night?0x693250:0xabc8e3,night?1.65:2.05))
  const sun=new T.DirectionalLight(night?0xffba87:0xffefce,night?1.4:2.2);sun.position.set(-40,65,30);scene.add(sun)
@@ -119,10 +150,12 @@ function build(){
  box(g,0xeed6a5,0,2,0,7,5,10)
  for(let k=-1;k<=1;k++){
  box(g,0x37261c,-side*3.51,1.8,k*3,.16,3.6,2.5)
+ for(let j of [-1,1])box(g,0xe4b777,-side*3.79,1,k*3,.09,.12,2.8).rotation.x=j*.65
  box(g,0xa35232,-side*3.65,1,k*3,.2,2,2.35)
  }
  for(let j of [-1,1])box(g,0xb03923,j*2,5.2,0,4.9,.45,11).rotation.z=-j*.32
  }else{
+ orb(g,0x416732,-side*1.4,.036,1,9,.06,6)
  obj(g,pipe,0x6d4023,0,2,0,.85,6,.85)
  for(let j=0;j<3;j++)obj(g,rock,[0x237139,0x3e9e45,0x79bc39][j],j*1.4-1.5,5+j+v,0,5,5,5)
  }
@@ -198,7 +231,17 @@ function driver(i){
  orb(helmet,ink,0,.49,.01,1.66,.66,1.5).rotation.z=i===3?.21:-.19
  orb(helmet,amber,.36,.52,-.61,.19,.21,.09)
  }
+ for(const side of [-1,1]){
+ box(car,0xffffff,side*.76,1.22,1.24,.12,.19,.55)
+ box(car,ink,side*.64,.69,1.32,.41,.23,.11)
+ box(car,0xff6240,side*.64,.69,1.39,.32,.12,.05)
+ box(car,chrome,side*.64,.72,1.42,.27,.019,.01)
+ for(const offset of [-.10,.10])obj(car,pipe,0x08090e,side*1.05+offset,.44,.91,.891,.038,.891).rotation.z=pi/2
+ }
+ for(let n=-3;n<=3;n++)box(car,ink,n*.18,.24,1.31,.045,.18,.27)
  batch(car)
+ car.children.forEach(m=>m.material=paint)
+ badge(kart,'A K V A   •   R A C I N G','#101829','#ffffff',0,1.22,1.519,1.15,.155)
  badge(kart,['13','14','★','+'][i],'#111a2e','#ffffff',0,.89,1.32,.66,.45)
  const bubble=orb(kart,new T.MeshBasicMaterial({color:0x62eeff,transparent:true,opacity:.23}),0,1.1,0,3.6,3.7,3.8)
  return {g,kart,helmet,wheels,bubble,shade}
@@ -212,7 +255,7 @@ function project(v,w=1){
 function render(){
  if(!renderer){
  renderer=new T.WebGLRenderer({canvas:document.getElementById('world'),antialias:true,alpha:false,powerPreference:'high-performance'})
- renderer.setSize(768,384,false)
+ renderer.setSize(960,480,false)
  }
  if(level!==track)build()
  const p=player,s=p.s,x=p.x*7
@@ -233,7 +276,7 @@ function render(){
  const focus=at(s+6,x*.78);focus.y+=.93+drivers[p.i].kart.position.y*.23
  cam.position.copy(at(s-7.1,x*.93));cam.position.y+=4.55+drivers[p.i].kart.position.y*.34
  cam.lookAt(focus);cam.rotateZ(-.046*p.turn-.035*bend(s));cam.fov=55+Math.min(10,p.v*.17);cam.updateProjectionMatrix()
- renderer.render(scene,cam)
+ scene.getObjectByName('sky').position.copy(cam.position);renderer.render(scene,cam)
  const draws=[]
  function add(pos,w,paint){const pt=project(pos,w);if(pt)draws.push([pt[2]/w,()=>paint(...pt)])}
  for(const t of signs){
@@ -262,7 +305,10 @@ function render(){
  }
  draws.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]())
  if(!stamp)stamp=now
- if(++count>=20){fps=Math.round(1000*count/(now-stamp));count=0;stamp=now}
+ if(++count>=20||now-stamp>650){fps=Math.round(1000*count/(now-stamp));count=0;stamp=now
+ const width=renderer.domElement.width
+ const target=fps<24?768:fps<32?960:fps>53?1440:fps>43?1152:width
+ if(target!==width)renderer.setSize(target,target/2,false)}
  label('3D  •  '+(fps||'—')+' FPS',944,467,13,'#fff','right')
 }
 return {render,bend,reset(){level=-1}}

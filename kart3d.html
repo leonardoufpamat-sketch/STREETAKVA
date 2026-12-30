@@ -30,7 +30,7 @@ input{width:14cqw;font:bold 2.4cqw system-ui;border-radius:1cqw;text-align:cente
 <nav id="actions"><a href="./kart.html?v=58">‹ 2,5D</a><button id="track">PISTA ›</button><button id="cc">100 cc</button><button id="cup">GP</button><button id="online">ONLINE</button><button id="again"  hidden>PILOTOS</button><button class="primary" id="go" disabled>CARREGANDO…</button></nav>
 <div hidden id="drive"><button id="left" aria-label="Esquerda">◀︎</button><button id="right" aria-label="Direita">▶︎</button><button id="item">ITEM</button><button id="drift">DRIFT</button><button id="power">PODER</button></div><button hidden id="pause">Ⅱ</button><section id="room" hidden><b>AKVA KART  /  ONLINE</b><p id="status"></p><div><button id="create">CRIAR SALA</button><input id="code" inputmode="numeric" maxlength="6" placeholder="Código"><button id="join">ENTRAR</button></div><div><button id="cancel">VOLTAR</button><button id="launch" class="primary" hidden>LARGAR</button></div></section></main>
 
-<script src="./three160.min.js"></script><script src="./kart3d.js"></script><script src="./peerjs.min.js"></script><script>
+<script src="./three160.min.js"></script><script src="./kart3d.js?v=2"></script><script src="./peerjs.min.js"></script><script>
 'use strict'
 const $=id=>document.getElementById(id),canvas=$('screen'),c=canvas.getContext('2d'),pilots=['KELVIN','MOISÉS','COHEN','MARLLO'],colors=['#ff4743','#3eaaff','#ffcb32','#6edf49'],powers=['DISPARADA','TROCA DE SELA','ESCOLTA','DOSE DUPLA'],details=['Turbo de 3 segundos','Freia o rival à frente e dá turbo','Escudo e velocidade por 4 segundos','Dois turbos seguidos'],
 sheet=new Image(),sky=new Image(),L=720,finish=L*3,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sin=Math.sin,keys=new Set()
