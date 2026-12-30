@@ -3,7 +3,7 @@ const world3=(()=>{
 const T=THREE,pi=Math.PI,tau=2*pi,V=T.Vector3
 let nextWidth=0,renderer,scene,cam,route,drivers,signs,props,night,trees,level=-1,labels=[],effects3=[],fps=0,count=0,stamp=0
 const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,10,7),rock=new T.DodecahedronGeometry(.5),pipe=new T.CylinderGeometry(.5,.5,1,12),cone=new T.CylinderGeometry(.04,.5,1,10),ring=new T.TorusGeometry(.42,.08,6,20)
-const shieldGlass=new T.MeshBasicMaterial({color:0x62eeff,transparent:true,opacity:.23}),rearLight=new T.MeshBasicMaterial({color:0xff3e16}),paint=new T.MeshPhongMaterial({specular:0x444452,shininess:32}),materials=new Map(),ink=0x111626,chrome=0xc3d1de,amber=0xffbd22
+const shieldGlass=new T.MeshBasicMaterial({color:0x62eeff,transparent:true,opacity:.23}),materials=new Map(),ink=0x111626,chrome=0xc3d1de,amber=0xffbd22
 function mat(color){
  if(typeof color==='object')return color
  if(!materials.has(color))materials.set(color,new T.MeshLambertMaterial({color}))
@@ -178,6 +178,7 @@ function build(){
  flags=[];cards=[];sectors=[]
  night=track===2;level=track;route=path(track)
  if(scene)scene.traverse(o=>{
+ if(o.isSprite)o.material.dispose()
  if(o.isInstancedMesh)o.dispose()
  if(o.isMesh&&![cube,ball,rock,pipe,cone,ring].includes(o.geometry)){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}
  })
@@ -281,98 +282,51 @@ function build(){
  }
  for(let i=0;i<L;i+=24)signs.push({s:i,side:i%48?1:-1,id:i%72?2:1})
 }
+// Keep the four painted views in GPU memory. The sprite sits on the road
+// at its tyre contact point and uses the same depth buffer as the scenery.
+const poses=[]
+function pose(i,dir){
+ const id=i*4+dir
+ if(poses[id])return poses[id]
+ const a=[0,330,656,984,1312],b=[0,294,590,899,1199]
+ const frame=document.createElement('canvas')
+ frame.width=328;frame.height=302
+ const pen=frame.getContext('2d')
+ pen.drawImage(sheet,a[dir],b[i],a[dir+1]-a[dir],b[i+1]-b[i],0,0,328,302)
+ if(i===2){
+  const x=164+328*[.145,.003,.182,-.18][dir],y=302-328*[.225,.27,.27,.27][dir]
+  pen.fillStyle='#292032';pen.strokeStyle='#ffdc65';pen.lineWidth=3
+  pen.beginPath();pen.arc(x,y,28,0,tau);pen.fill();pen.stroke()
+  pen.textAlign='center';pen.font='bold 41px serif';pen.fillStyle='#ffcf31';pen.fillText('★',x,y+14)
+ }
+ const tex=new T.CanvasTexture(frame);tex.colorSpace=T.SRGBColorSpace
+ return poses[id]=tex
+}
 function driver(i){
- const g=group(scene),kart=group(g),car=group(kart),helmet=group(kart),color=colors[i],skin=0xb56b43
- const shade=orb(g,0x222232,0,.047,0,3.12,.033,3.6)
- const lamps=rearLight
- const lights=group(kart)
- for(const x of [-1,1])box(lights,lamps,x*.64,.679,1.428,.28,.072,.019)
-
- const body=group(kart),wheel=group(kart),arms=[],jacket=i===2?0xf4e7d1:0x1a2333
- const trim=i===2?amber:i===0?0x29252b:0x788184
- const motor=group(kart)
- for(let n=0;n<5;n++)box(motor,n%2?0x364053:chrome,0,.38+n*.073,1.33,.9,.043,.14)
- for(const j of [-1,1]){
-  box(car,trim,j*.68,.96,.52,.12,.38,.76)
-  box(car,chrome,j*.53,.43,1.46,.09,.22,.11)
-  box(car,ink,j*.61,1.09,.56,.14,.51,.25).rotation.z=j*.25
-  box(car,chrome,j*.82,.48,1.38,.067,.084,.1)
-  for(let n=0;n<4;n++)box(car,0x373840,j*.69,.49+n*.048,1.42,.21,.021,.04)
- }
- wheel.position.set(0,1.27,-.77)
- obj(wheel,ring,ink,0,0,0,1,1,1)
- box(wheel,chrome,0,0,0,.8,.063,.061)
- orb(wheel,color,0,0,0,.23,.23,.14)
- orb(body,jacket,0,0,0,1.06,.99,.85)
- orb(body,trim,0,.39,.05,.86,.17,.82)
- for(const side of [-1,1]){
-  box(body,trim,side*.35,.1,.3,.095,.49,.12).rotation.z=side*.21
-  orb(body,jacket,side*.43,.17,0,.38,.39,.47)
-  const hand=orb(wheel,skin,side*.405,.05,.03,.23,.25,.24)
-  arms.push({hand,arm:orb(kart,jacket,0,0,0,.265,.26,1)})
- }
- batch(body);body.position.set(0,1.14,-.07)
- batch(motor)
-
- box(car,ink,0,.32,0,1.96,.28,2.56)
- box(car,color,0,.6,0,1.76,.48,2.55)
- box(car,color,0,.55,-1.42,2,.29,.4)
- box(car,ink,0,.81,.28,1.2,.66,.58)
- const wheels=[]
- for(const x of [-1,1]){
- for(const z of [-.93,.91]){
- const axle=group(kart);axle.position.set(x*1.05,.44,z)
- obj(axle,pipe,0x10121b,0,0,0,.88,.55,.88).rotation.z=pi/2
- obj(axle,pipe,chrome,x*.275,0,0,.56,.04,.56).rotation.z=pi/2
- box(axle,color,x*.305,0,0,.03,.47,.1)
- wheels.push(axle)
- }
- box(car,color,x*.84,.71,.07,.38,.22,1.12)
- box(car,0xff2710,x*.65,.7,1.29,.31,.16,.12)
- box(car,ink,x*.58,.98,1.17,.12,.42,.12)
- for(const [z,r,col] of [[1.38,.34,chrome],[1.52,.245,ink]])obj(car,pipe,col,x*.21,.44,z,r,.28,r).rotation.x=pi/2
-
- }
- box(car,color,0,1.22,1.24,2.16,.18,.54)
- for(const x of [-1,1])box(car,ink,x*1.06,1.24,1.24,.09,.32,.62)
-
- orb(helmet,skin,0,0,0,1.33,1.38,1.26)
- for(const x of [-1,1]){
- orb(helmet,skin,x*.64,-.04,0,.24,.4,.23)
- orb(helmet,0xfff1da,x*.236,0,-.582,.196,.134,.08)
- orb(helmet,ink,x*.223,0,-.618,.092,.121,.048)
- orb(helmet,0x914734,x*.665,-.05,0,.16,.215,.16)
- box(helmet,ink,x*.235,.14,-.58,.29,.068,.09).rotation.z=-x*.23
- }
- orb(helmet,skin,0,-.13,-.64,.18,.21,.18)
- box(helmet,0x632a20,0,-.32,-.552,.26,.04,.055)
- orb(helmet,0x291d1d,0,.17,.16,1.37,1.15,1.15)
- if(i===0){
- for(let j=0;j<17;j++)obj(helmet,rock,j%3?0x231c22:0x392a29,.485*sin(j*.37),.54+.043*sin(j*5),.464*Math.cos(j*.37),.37,.39,.36)
- orb(helmet,0x221b20,0,.62,0,1.09,.39,1.07)
- }else if(i===2){
- orb(helmet,amber,0,.39,.02,1.58,1.13,1.6)
- orb(helmet,0xc71815,0,.86,.12,.31,.83,1.55)
- box(helmet,amber,0,.25,-.59,1.33,.11,.71)
- }else{
- orb(helmet,ink,0,.49,.01,1.66,.66,1.5).rotation.z=i===3?.21:-.19
- orb(helmet,amber,.36,.52,-.61,.19,.21,.09)
- }
- for(const side of [-1,1]){
- box(car,0xffffff,side*.76,1.22,1.24,.12,.19,.55)
- box(car,ink,side*.64,.69,1.32,.41,.23,.11)
- box(car,0xff6240,side*.64,.69,1.39,.32,.12,.05)
- box(car,chrome,side*.64,.72,1.42,.27,.019,.01)
- for(const offset of [-.10,.10])obj(car,pipe,0x08090e,side*1.05+offset,.44,.91,.891,.038,.891).rotation.z=pi/2
- }
- for(let n=-3;n<=3;n++)box(car,ink,n*.18,.24,1.31,.045,.18,.27)
- helmet.scale.setScalar(1);batch(helmet);helmet.scale.setScalar(.91)
- batch(car)
- car.children.forEach(m=>m.material=paint)
- badge(kart,'A K V A   •   R A C I N G','#101829','#ffffff',0,1.22,1.519,1.15,.155)
- badge(kart,['13','14','★','+'][i],'#111a2e','#ffffff',0,.89,1.32,.66,.45)
- const bubble=orb(kart,shieldGlass,0,1.1,0,3.6,3.7,3.8)
- return {g,kart,helmet,wheels,bubble,shade,lights,body,wheel,arms,motor}
+ const g=group(scene),kart=group(g)
+ const shade=orb(g,0x191c29,0,.058,-.40,2.84,.036,1.47)
+ const sprite=new T.Sprite(new T.SpriteMaterial({map:pose(i,1),alphaTest:.16}))
+ sprite.center.set(.5,.085);kart.add(sprite)
+ const bubble=orb(kart,shieldGlass,0,1.35,0,3.85,3.88,3.85)
+ return {g,kart,shade,sprite,bubble,dir:1}
+}
+function steer(q,d){
+ const {g,kart,shade,sprite,bubble}=d
+ place(g,q.s,q.x*7)
+ const lift=2.3*sin(q.jump/.87*pi)+(q.flip?1.65*Math.abs(sin(q.spin*pi)):0)
+ kart.position.y=lift+.066
+ const skid=q.spin&&!q.flip?q.spin*8.85:0
+ const turn=Math.abs(q.turn)>(d.dir===1?.38:.26)
+ d.dir=skid?Math.cos(skid)<0?0:1:q.look?0:turn?q.turn<0?2:3:1
+ sprite.material.map=pose(q.i,d.dir)
+ const hit=q.bump*sin(now*.054),rough=sin(q.s*1.84)*Math.min(1,q.v/24)
+ sprite.material.rotation=(q.flip?q.spin*tau:0)-q.turn*.043+hit*.12
+ sprite.material.color.set(night?0xd1d8ff:0xffffff)
+ const width=d.dir===1?3.58:3.32
+ sprite.scale.set(width*(skid?Math.max(.13,Math.abs(Math.cos(skid))):1),
+  width*.92+rough*(track===3?.061:.025)+hit*.1+(q.boost?.035:q.slow?-.09:0),1)
+ shade.scale.x=2.84-lift*.32
+ bubble.visible=q.shield>0
 }
 function project(v,w=1){
  const z=-v.clone().applyMatrix4(cam.matrixWorldInverse).z
@@ -389,33 +343,9 @@ function render(){
  if(level!==track)build()
  const p=player,s=p.s,x=p.x*7
  for(const q of cars){
- const {g,kart,helmet,wheels,bubble,body,wheel,arms,motor,shade,lights}=drivers[q.i]
- g.visible=q===p||active(s,q.s,86)
- if(!g.visible)continue
- place(g,q.s,q.x*7)
- kart.position.y=2.3*sin(q.jump/.87*pi)+(q.flip?1.65*Math.abs(sin(q.spin*pi)):0)
- kart.rotation.set(q.flip?q.spin*tau:0,-q.turn*(q.charge?.58:.2)+(q.flip?0:q.spin*8.85),-.07*q.turn)
- const hit=q.bump?sin(now*.056)*q.bump:0
- const pitch=q.slow?.15:q.boost?-.105:0
- const spring=sin(q.s*2)*(track===3?.042:.016)+hit*.095
- body.position.x=-.12*q.turn
- body.position.y=1.14+spring
- body.rotation.set(-pitch,-q.turn*.12,.13*q.turn+hit*.12)
- helmet.position.set(-.2*q.turn,1.99+spring,.01-pitch)
- helmet.rotation.set(-pitch+spring,-.33*q.turn+(q.look?1.96*sin(pi*q.look/.68):0),.16*q.turn+hit*.17)
- wheel.rotation.z=-q.turn*.71
- arms.forEach(({hand,arm},j)=>{
-  const side=j?1:-1
-  const palm=hand.position.clone().applyQuaternion(wheel.quaternion).add(wheel.position)
-  const shoulder=new V(side*.43,.17,0).applyQuaternion(body.quaternion).add(body.position)
-  arm.position.copy(shoulder).lerp(palm,.5)
-  arm.scale.z=shoulder.distanceTo(palm)+.12
-  arm.quaternion.setFromUnitVectors(new V(0,0,1),palm.sub(shoulder).normalize())
- })
- motor.position.y=.013*sin(now*.079)
- lights.visible=night||q.slow>0;shade.scale.x=3.12-.25*kart.position.y
- bubble.visible=q.shield>0
- for(const axle of wheels)axle.rotation.set(-q.s*2.3,axle.position.z<0?-.42*q.turn:0,0,"YXZ")
+ const d=drivers[q.i]
+ d.g.visible=q===p||active(s,q.s,86)
+ if(d.g.visible)steer(q,d)
  }
  for(const {g,s:d,k} of props){
  const ahead=(d-s+L+10)%L-10
@@ -460,8 +390,9 @@ function render(){
   }
   c.globalAlpha=1
  }
- if(q!==p&&w>23){let yy=y-w*1.22
+ if(q!==p&&w>23){let yy=y-w*1.36
  for(let k=0;k<3&&tags.some(([x,v])=>Math.abs(u-x)<96&&Math.abs(v-yy)<23);k++)yy-=27
+ if(yy<62||(yy<125&&u>265&&u<695&&(clock<.8||p.draft||clock<p.until||p.charge>.35)))return
  tags.push([u,yy]);rect(u-46,yy-17,92,22,dark);label(pilots[q.i],u,yy,15,colors[q.i]);if(q.look)label(q.text,u,yy-21,16,gold,'center',195)}
  })
  }
@@ -478,7 +409,7 @@ function render(){
  const width=renderer.domElement.width
  const target=fps<26?672:fps<29?768:fps<32?Math.min(width,960):fps>53?1440:fps>43?1152:fps>35&&width<960?960:width
  if(target!==width)nextWidth=target}
- label('3D  •  '+(fps||'—')+' FPS',944,467,13,'#fff','right')
+ label(''+(fps||'—')+' FPS',944,467,13,'#fff','right')
 }
 return {render,bend,reset(){level=-1;stamp=count=fps=0}}
 })()
