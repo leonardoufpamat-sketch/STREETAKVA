@@ -30,7 +30,7 @@ input{width:14cqw;font:bold 2.4cqw system-ui;border-radius:1cqw;text-align:cente
 <nav id="actions"><a href="./index.html">‹ MENU</a><button id="track">PISTA ›</button><button id="cc">100 cc</button><button id="cup">GP</button><button id="online">ONLINE</button><button id="again"  hidden>PILOTOS</button><button class="primary" id="go" disabled>CARREGANDO…</button></nav>
 <div hidden id="drive"><button id="left" aria-label="Esquerda">◀︎</button><button id="right" aria-label="Direita">▶︎</button><button id="item">ITEM</button><button id="drift">DRIFT</button><button id="power">PODER</button></div><button hidden id="pause">Ⅱ</button><section id="room" hidden><b>AKVA KART  /  ONLINE</b><p id="status"></p><div><button id="create">CRIAR SALA</button><input id="code" inputmode="numeric" maxlength="6" placeholder="Código"><button id="join">ENTRAR</button></div><div><button id="cancel">VOLTAR</button><button id="launch" class="primary" hidden>LARGAR</button></div></section></main>
 
-<script src="./three160.min.js"></script><script src="./kart3d.js?v=61"></script><script src="./peerjs.min.js"></script><script>
+<script src="./three160.min.js"></script><script src="./kart3d.js?v=62"></script><script src="./peerjs.min.js"></script><script>
 'use strict'
 const $=id=>document.getElementById(id),canvas=$('screen'),c=canvas.getContext('2d'),pilots=['KELVIN','MOISÉS','COHEN','MARLLO'],colors=['#ff4743','#3eaaff','#ffcb32','#6edf49'],powers=['DISPARADA','TROCA DE SELA','ESCOLTA','DOSE DUPLA'],details=['Turbo de 3 segundos','Freia o rival à frente e dá turbo','Escudo e velocidade por 4 segundos','Dois turbos seguidos'],
 sheet=new Image(),sky=new Image(),L=720,finish=L*3,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sin=Math.sin,keys=new Set()
@@ -52,6 +52,7 @@ for(const [name,color,power,skill] of [
 ]){
  pilots.push(name);colors.push(color);powers.push(power);skills.push(skill);details.push(details[skill])
 }
+let rearView=false
 let mode='loading',pick=0,player,cars,clock=0,now=0,last=0,smoke=[],message='',until=0,best=0,audio,engine,gain
 try{best=+localStorage.akvaTime||0}catch{}
 function sound(){
@@ -116,7 +117,11 @@ canvas.onpointerdown=e=>{
  let r=canvas.getBoundingClientRect(),vert=r.height>r.width
  const x=960*(vert?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width),y=480*(vert?(r.right-e.clientX)/r.width:(e.clientY-r.top)/r.height)
  if(y<94&&x>=387&&x<=617)pick=(pick+pilots.length+(x<502?-4:4))%pilots.length
- if(x>=40&&x<920&&y>93&&y<354)pick=4*Math.floor(pick/4)+Math.floor((x-40)/220)
+ if(x>=40&&x<920&&y>93&&y<354){
+ const id=4*Math.floor(pick/4)+Math.floor((x-40)/220)
+ if(id===pick)rearView=!rearView
+ pick=id
+ }
 }
 const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'drift',ShiftRight:'drift',Space:'power',KeyE:'item'}
 onkeydown=e=>{
@@ -480,7 +485,52 @@ function label(t,x,y,size,color='#fff',align='center',max=940){
 }
 const gold='#ffcf31',dark='#091429'
 const cells=Array.from({length:12},(_,row)=>[0,1,2,3].map(col=>[col*328,row%4*300+5,327,290]))
+// Artwork in local kart coordinates. Keep lettering upright on either turn.
+const liveries=[
+ ['Cavalo invisível','13','#931427','#fff3ce','M5 36Q5 21 20 15L10 20 18 9 28 7 32 1 33 13 40 23 35 28 25 22Q20 29 30 36Z'],
+ ['Canga obrigatório','14','#082b78','#8eeeff','M4 5H14Q4 32 20 32Q36 32 26 5H36Q46 39 20 39Q-6 39 4 5'],
+ ['Uniforme histórico','PAQUITO','#241a32','#ffcf4d','M20 0L25 13 40 15 29 25 32 40 20 32 8 40 11 25 0 15 15 13Z'],
+ ['Não tomei meu remédio','WOLF','#075535','#faffed','M3 4L17 11H23L37 4 33 24 22 38H18L7 24ZM9 16L16 24 18 21ZM31 16L24 24 22 21Z'],
+ ['Gráfica • Paga a bandeira!','AKVA','#063945','#41ffe0','M3 2H7V40H3ZM10 4Q20 -2 29 5L39 3V26Q32 30 25 25T10 26Z'],
+ ['Banda de música','BANDA','#521d12','#ffdb61','M4 7H16L23 30Q27 36 30 28L24 19 40 13 36 27C38 42 19 44 16 34L11 12H4ZM21 5L35 1V10H31V6L24 9V16H21Z'],
+ ['Toma teu Nescau','NESCAU','#a30e1d','#ffe04a','M19 1H37L24 16H35L6 40 16 23H5Z'],
+ ['Escala extra','P1','#17243a','#f1f6ff','M4 6H11V1H15V6H25V1H29V6H36V37H4ZM8 14V33H32V14ZM10 22L14 19 18 24 27 16 30 20 18 30Z'],
+ ['Renan Santos 14 • O futuro é glorioso!','RENAN SANTOS','#052c59','#ffde37','14'],
+ ['O velho homem voltou','IV CTMON','#56162a','#ffd692','M1 5L20 14 39 5V13L20 23 1 13ZM1 19L20 28 39 19V27L20 37 1 27Z'],
+ ['Veneno de escorpião','VENENO','#092658','#8cecff','M10 3L9 10 15 6 14 14 21 18 27 13 25 6 32 10 32 2Q42 13 29 19L25 28Q14 41 7 29L3 31 5 18 15 25 11 26Q16 33 19 27L14 19Q0 15 10 3'],
+ ['Quartilharia • Coé, antigão!','COTE','#201915','#ff963b','M4 4L20 1 36 4V20Q36 31 20 40Q4 31 4 20ZM10 12L18 22 10 30 20 24 30 30 22 22 30 12 20 19Z'],
+ ['Capitão Cueca','CAPITÃO','#542084','#fff','M1 6H39V11H1ZM2 14H38V21Q28 20 25 34H15Q12 20 2 21Z'],
+ ['Ministro da Educação','MINISTRO','#073d2c','#ffdc72','M0 13L20 3 40 13 20 23ZM7 20L20 26 33 20V30Q20 39 7 30ZM36 16H39V33H36Z'],
+ ['Modo Assunção • IX CTMON','ASSUNÇÃO','#141e54','#88eeff','M7 2H14V36H7ZM25 2H32L20 18H13ZM25 19H32L20 36H13ZM33 7H39V31H33Z'],
+ ['Moto-Táxi • Serviço rápido e seguro','0534','#ffcf13','#16191b','M0 4H10V14H0ZM10 14H20V24H10ZM20 4H30V14H20ZM30 14H40V24H30ZM0 24H10V34H0ZM20 24H30V34H20Z']
+]
+const badges=liveries.map((entry,id)=>id===8?null:new Path2D(entry[4]))
 function drawPose(ctx,i,dir,x,y,w,h){
+ basePose(ctx,i,dir,x,y,w,h)
+ const [,word,bg,ink,icon]=liveries[i],front=dir===0
+ const side=dir===2?1:dir===3?-1:0
+ ctx.save()
+ ctx.translate(x,y);ctx.scale(w/328,h/302)
+ ctx.translate(front?(i<4?211:205):164+side*(i<4?59:48),front?(i<4?204:215):(i<4?176:187)-Math.abs(side)*7)
+ ctx.rotate(front?-.16:-side*.16)
+ ctx.transform(side?.86:1,0,front?.36:-side*.18,1,0,0)
+ const width=front?80:176,height=front?62:47
+ ctx.lineWidth=4;ctx.strokeStyle='#080c18';ctx.fillStyle=bg
+ ctx.beginPath();if(!ctx.roundRect)ctx.rect(-width/2,-height/2,width,height);else ctx.roundRect(-width/2,-height/2,width,height,front?17:8);ctx.fill();ctx.stroke()
+ ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.strokeRect(-width/2+8,-height/2+5,width-16,height-10)
+ ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle'
+ if(!front){ctx.font='italic 1000 31px Arial';ctx.fillText(word,21,2,106)}
+ ctx.translate(front?0:-53,0)
+ const size=front?1.08:.79
+ ctx.scale(size,size)
+ if(i===8||front&&[0,1,15].includes(i)){
+ ctx.font='italic 1000 40px Arial';ctx.fillText(i===8?'14':word,0,2,52)
+ }else{
+ ctx.translate(-20,-20);ctx.fill(badges[i],'evenodd')
+ }
+ ctx.restore()
+}
+function basePose(ctx,i,dir,x,y,w,h){
  if(i<4){
  const a=[0,330,656,984,1312],b=[0,294,590,899,1199]
  ctx.drawImage(sheet,a[dir],b[i],a[dir+1]-a[dir],b[i+1]-b[i],x,y,w,h)
@@ -491,18 +541,13 @@ function drawPose(ctx,i,dir,x,y,w,h){
 }
 function kart(i,dir,x,y,w){
  drawPose(c,i,dir,x-w/2,y-w*.92,w,w*.92)
- if(i===2){
- const X=x+w*[.145,.003,.182,-.18][dir],Y=y-w*[.225,.27,.27,.27][dir]
- oval(X,Y,w*.09,w*.09,'#ffdc65');oval(X,Y,w*.079,w*.079,'#292032')
- c.textAlign='center';c.fillStyle=gold;c.font='bold '+w*.125+'px serif';c.fillText('★',X,Y+w*.042)
- }
 }
 function time(v){return Math.floor(v/60)+':'+(v%60).toFixed(2).padStart(5,'0')}
 function garage(){
  c.drawImage(sky,0,0,960,480);rect(0,0,960,480,'#061026cf')
  for(let k=0;k<12;k++)poly('#ffffff07',k*110,0,k*110+49,0,k*110-220,480,k*110-269,480)
  label('AKVA',45,69,62,'white','left');label('KART',224,69,62,gold,'left')
- label('GP DA CAVALARIA',913,43,21,gold,'right')
+ label('Toque no selecionado para girar',913,43,17,gold,'right',284)
  $('cc').textContent=(cc+1)*50+' cc';$('cup').textContent=cup?'GP ✓':'CAMPEONATO'
  label(cup?'CAMPEONATO   /   5 PROVAS':names[track].toUpperCase()+'   /   3 VOLTAS',913,71,17,'white','right')
  const page=Math.floor(pick/4)
@@ -518,11 +563,11 @@ function garage(){
  poly(g,x-89,102,x+107,102,x+89,347,x-107,347)
  rect(x-107,343,196,4,on?gold:'#657289')
  oval(x,281,84,12,'#070d1d')
- kart(i,0,x,289+(on?4*sin(now*.004):0),on?209:174)
+ kart(i,rearView?1:0,x,289+(on?4*sin(now*.004):0),on?209:174)
  label(pilots[i],x-4,309,25,on?gold:'white','center',180)
  label(powers[i],x-5,332,15,colors[i],'center',180)
  }
- label(details[pick],480,376,20,gold)
+ label(liveries[pick][0]+'    •    '+details[pick],480,376,20,gold,'center',880)
  label(navigator.maxTouchPoints?'Aceleração automática   •   Segure DRIFT ao virar e solte para ganhar turbo':'Aceleração automática   •   ← →  Virar   •   Shift  Drift   •   E  Item   •   Espaço  Poder',480,402,16)
 
 }

@@ -292,12 +292,6 @@ function pose(i,dir){
  frame.width=328;frame.height=302
  const pen=frame.getContext('2d')
  drawPose(pen,i,dir,0,0,328,302)
- if(i===2){
-  const x=164+328*[.145,.003,.182,-.18][dir],y=302-328*[.225,.27,.27,.27][dir]
-  pen.fillStyle='#292032';pen.strokeStyle='#ffdc65';pen.lineWidth=3
-  pen.beginPath();pen.arc(x,y,28,0,tau);pen.fill();pen.stroke()
-  pen.textAlign='center';pen.font='bold 41px serif';pen.fillStyle='#ffcf31';pen.fillText('★',x,y+14)
- }
  const tex=new T.CanvasTexture(frame);tex.colorSpace=T.SRGBColorSpace
  return poses[id]=tex
 }
