@@ -27,10 +27,10 @@ input{width:14cqw;font:bold 2.4cqw system-ui;border-radius:1cqw;text-align:cente
 #cup,#online{color:#6fffea}
 </style>
 <main><canvas width="960" height="480" id="screen"></canvas>
-<nav id="actions"><a href="./index.html?v=57">‹ STREET AKVA</a><button id="track">PISTA ›</button><button id="cc">100 cc</button><button id="cup">GP</button><button id="online">ONLINE</button><button id="again"  hidden>PILOTOS</button><button class="primary" id="go" disabled>CARREGANDO…</button></nav>
-<div hidden id="drive"><button id="left" aria-label="Esquerda">◀︎</button><button id="right" aria-label="Direita">▶︎</button><button id="item">ITEM</button><button id="drift">DRIFT</button><button id="power">PODER</button></div><button hidden id="pause">Ⅱ</button><section id="room" hidden><b>AKVA KART  /  ONLINE</b><p id="status"></p><div><button id="create">CRIAR SALA</button><input id="code" inputmode="numeric" maxlength="5" placeholder="Código"><button id="join">ENTRAR</button></div><div><button id="cancel">VOLTAR</button><button id="launch" class="primary" hidden>LARGAR</button></div></section></main>
+<nav id="actions"><a href="./index.html?v=58">‹ STREET AKVA</a><button id="track">PISTA ›</button><button id="cc">100 cc</button><button id="cup">GP</button><button id="online">ONLINE</button><button id="again"  hidden>PILOTOS</button><button class="primary" id="go" disabled>CARREGANDO…</button></nav>
+<div hidden id="drive"><button id="left" aria-label="Esquerda">◀︎</button><button id="right" aria-label="Direita">▶︎</button><button id="item">ITEM</button><button id="drift">DRIFT</button><button id="power">PODER</button></div><button hidden id="pause">Ⅱ</button><section id="room" hidden><b>AKVA KART  /  ONLINE</b><p id="status"></p><div><button id="create">CRIAR SALA</button><input id="code" inputmode="numeric" maxlength="6" placeholder="Código"><button id="join">ENTRAR</button></div><div><button id="cancel">VOLTAR</button><button id="launch" class="primary" hidden>LARGAR</button></div></section></main>
 
-<script>
+<script src="./peerjs.min.js"></script><script>
 'use strict'
 const $=id=>document.getElementById(id),canvas=$('screen'),c=canvas.getContext('2d'),pilots=['KELVIN','MOISÉS','COHEN','MARLLO'],colors=['#ff4743','#3eaaff','#ffcb32','#6edf49'],powers=['DISPARADA','TROCA DE SELA','ESCOLTA','DOSE DUPLA'],details=['Turbo de 3 segundos','Freia o rival à frente e dá turbo','Escudo e velocidade por 4 segundos','Dois turbos seguidos'],
 sheet=new Image(),sky=new Image(),L=720,finish=L*3,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sin=Math.sin,keys=new Set()
@@ -73,7 +73,7 @@ function activate(p){
  if(p===player){beep(800);say(powers[p.i])}
 }
 function press(id){
- if(mode!=='race')return
+ if(mode!=='race'||player.time)return
  keys.add(id);$(id).classList.add('down');if(network&&!network.host)return sendKeys(id)
  if(id==='power')activate(player)
  if(id==='item')use(player)
@@ -245,41 +245,45 @@ function complete(){
  set('done');beep(730)
  if(player.time&&(!best||player.time<best)){best=player.time;try{localStorage[recordKey()]=best}catch{}}
  $('go').textContent=cup&&stage<4?'PRÓXIMA ›':network?'GARAGEM':'REVANCHE ›'
- if(network)disconnect()
+ if(network){
+ const n=network
+ if(n.host&&n.links)setTimeout(()=>{if(network===n)disconnect()},500)
+ else disconnect()
+ }
 }
 let network=null,remote=new Map(),lastSync=0
 function disconnect(){
- const n=network;network=null;remote.clear();n?.ws.close();$('room').hidden=true
+ const n=network;network=null;remote.clear();n?.ws.close();n?.peer?.destroy();$('room').hidden=true
 }
 function back(){disconnect();set('garage');$('go').disabled=false;setup()}
 function roomText(t){$('status').textContent=t}
 function fail(t){back();$('room').hidden=false;roomText(t);$('launch').hidden=true}
 function lobby(){
  $('room').hidden=false;$('launch').hidden=true
- roomText('Escolha seu piloto na garagem antes de entrar. Até quatro pilotos.')
+ roomText('Até 4 amigos • Escolham pilotos diferentes. Quem cria a sala precisa ficar até o fim.')
 }
 function showRoom(){
  const n=network,drivers=[pick,...remote.keys()]
- const text='SALA '+n.code+' • '+drivers.map(i=>pilots[i]).join(' / ')+' • '+names[track]+' • '+(cc+1)*50+' cc'
+ const text='SALA '+n.code+' • '+drivers.map(i=>pilots[i]).join(' / ')+(n.links?' • DIRETA':'')+' • '+names[track]+' • '+(cc+1)*50+' cc'
  roomText(text);$('launch').hidden=drivers.length<2
  send({text})
 }
 function connect(host){
  if(network||mode!=='garage')return
  const code=$('code').value.trim()
- if(!host&&!/^\d{5}$/.test(code))return roomText('Digite os cinco números da sala.')
+ if(!host&&!/^\d{5,6}$/.test(code))return roomText('Digite os números da sala.')
  sound();cup=false;stage=0
  const base=location.hostname.endsWith('github.io')?'wss://street-akva-2x2.onrender.com':(location.protocol==='https:'?'wss://':'ws://')+location.host
  const ws=new WebSocket(base+'/kart')
  const n=network={host,ws,code}
  roomText('Conectando… O servidor pode levar um minuto para iniciar.')
  const lost=()=>{if(network===n)fail('Conexão encerrada. Confira o código ou tente novamente.')}
- ws.onclose=lost
+ ws.onclose=()=>!n.ready&&host?direct(n):lost()
  ws.onopen=()=>send({create:host,code,pick})
  setTimeout(()=>{if(network===n&&!n.ready)lost()},75000)
- ws.onmessage=e=>{
+ ws.onmessage=e=>n.receive(JSON.parse(e.data))
+ n.receive=d=>{
  if(network!==n)return
- const d=JSON.parse(e.data)
  if(d.reject)return fail(d.reject)
  if(d.code){n.ready=true;n.code=d.code;if(host)showRoom();return}
  if(host){
@@ -294,13 +298,60 @@ function connect(host){
  }
  if(d.text){roomText(d.text+' • Aguarde a largada');return}
  if(!d.cars)return
- if(mode==='garage'){track=d.track;cc=d.cc;setup();set('race');$('room').hidden=true;smoke=[];until=-4}
+ if(mode==='garage'){track=d.track;cc=d.cc;marks=[];setup();set('race');$('room').hidden=true;smoke=[];until=-4}
  if(mode!=='race')return
  cars=d.cars;player=cars.find(q=>q.i===pick);clock=d.clock;events=d.events;loots=d.loots
  if(d.done)complete()
  }
+ if(host)setTimeout(()=>{if(!n.ready)direct(n)},5500)
+ else if(code.length===6)direct(n)
 }
-function send(data){const w=network?.ws;if(w?.readyState===1&&w.bufferedAmount<32768)w.send(JSON.stringify(data))}
+function direct(n){
+ if(network!==n||n.links)return
+ n.ws.onclose=n.ws.onmessage=n.ws.onopen=null;n.ws.close()
+ const lost=()=>{if(network===n)fail('Rede direta indisponível ou sala encerrada. Confira o código e tente outra rede.')}
+ if(!window.Peer)return lost()
+ roomText('Conectando diretamente aos pilotos…')
+ n.links=new Map()
+ if(n.host)n.code=String(Math.floor(100000+Math.random()*900000))
+ const addr='akva-gp58-'+n.code
+ const peer=n.peer=new Peer(n.host?addr:'gp-guest-'+Math.random().toString(36).slice(2),{secure:true})
+ peer.on('error',lost)
+ setTimeout(()=>{if(network===n&&!n.ready)lost()},23000)
+ peer.on('open',()=>{
+ if(network!==n)return
+ if(n.host)return n.receive({code:n.code})
+ const channel=peer.connect(addr,{reliable:true})
+ n.links.set('host',channel)
+ channel.on('open',()=>channel.send({join:pick}))
+ channel.on('error',lost);channel.on('close',lost)
+ channel.on('data',d=>{
+ if(network!==n||!d)return
+ if(d.text)n.ready=true
+ if(d.cars&&(!Array.isArray(d.cars)||d.cars.length!==4||!d.cars.some(q=>q.i===pick)))return lost()
+ n.receive(d)
+ })
+ })
+ peer.on('connection',link=>{
+ if(!n.host||network!==n){link.close();return}
+ let id
+ link.on('data',d=>{
+ if(network!==n||!d)return
+ if(id===undefined){
+ if(mode!=='garage'||!Number.isInteger(d.join)||d.join<0||d.join>3||n.links.has(d.join)||d.join===pick){
+ link.send({reject:mode!=='garage'?'Corrida em andamento':'Piloto ocupado. Escolha outro na garagem.'});return}
+ id=d.join;n.links.set(id,link);n.receive({join:id})
+ }else if(Array.isArray(d.keys))n.receive({id,keys:d.keys.slice(0,6),action:d.action})
+ })
+ link.on('close',()=>{if(network===n&&id!==undefined){n.links.delete(id);n.receive({left:id})}})
+ })
+}
+function send(data){
+ if(network?.links){
+ for(const conn of network.links.values())if(conn.open&&conn.bufferSize<4)conn.send(data)
+ return
+ }
+ const w=network?.ws;if(w?.readyState===1&&w.bufferedAmount<32768)w.send(JSON.stringify(data))}
 function sendKeys(action){if(network&&!network.host)send({action,keys:[...keys]})}
 function broadcast(done=false){send({track,cc,cars,clock,events,loots,done})}
 $('online').onclick=lobby
@@ -371,7 +422,17 @@ function result(){
  label(final?'CAMPEÃO DO GP':names[track].toUpperCase()+'   /   '+(cc+1)*50+' CC',480,51,34,gold)
  rank.forEach((q,i)=>{
  const x=155+215*i,y=221
- c.save();c.translate(x,y);if(!i)c.translate(0,-Math.abs(sin(now*.004))*17)
+ c.save();c.translate(x,y);if(!i){
+ const u=now*.005
+ if(q.i===0)c.translate(0,-Math.abs(sin(u))*21)
+ if(q.i===1)c.translate(18*sin(u),-6)
+ if(q.i===2){c.rotate(.12*sin(u));for(let j=0;j<6;j++)label('✦',83*sin(u+j),-74+60*Math.cos(u+j),16,gold)}
+ if(q.i===3){c.translate(0,-8);c.scale(1+.08*sin(u),1-.05*sin(u))}
+ }else if(i===3){
+ c.translate(0,6+3*sin(now*.004))
+ c.rotate(-.22)
+ for(let j=0;j<3;j++)oval(21*j-26,-25-(now*.06+j*26)%92,10+j*3,12,'#99a2b766')
+ }
  c.rotate((i?1:-1)*sin(now*.003+q.i)*(.03+q.i*.016)+(i===3?.17:0))
  if(!i){label(['⚡','14','★','✚'][q.i],0,-136,24,colors[q.i])}
  kart(q.i,i===3?1:0,0,0,i?125:147);c.restore()
@@ -419,7 +480,7 @@ function garage(){
  }
  label(details[pick],480,376,20,gold)
  label(navigator.maxTouchPoints?'Aceleração automática   •   Segure DRIFT ao virar e solte para ganhar turbo':'Aceleração automática   •   ← →  Virar   •   Shift  Drift   •   E  Item   •   Espaço  Poder',480,402,16)
- 
+
 }
 function order(){return cars.slice().sort((a,b)=>a.time&&b.time?a.time-b.time:b.s-a.s)}
 function race(){
@@ -539,6 +600,7 @@ function frame(t){
  else if(mode!=='loading'){
  if(mode==='race'&&network&&!network.host){
  if(t-lastSync>100){lastSync=t;sendKeys()}
+ if(player.charge&&player.s-player.mark>1){marks.push({s:player.s,x:player.x});if(marks.length>50)marks.shift();player.mark=player.s}
  for(const q of cars)if(!q.time&&clock>0)q.s+=dt*q.v
  }else if(mode==='race'){const n=Math.ceil(dt*60);for(let i=0;i<n&&mode==='race';i++)advance(dt/n)}
  if(mode==='race'&&network?.host&&t-lastSync>45){lastSync=t;broadcast()}
