@@ -1,0 +1,302 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><title>Akva Kart • GP da Cavalaria</title>
+<meta name=viewport content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#070f20;color:white;font:bold 16px system-ui;height:100dvh;display:grid;place-items:center}
+main{position:relative;width:min(100vw,200dvh);aspect-ratio:2;overflow:hidden;container-type:inline-size}
+canvas{width:100%;height:100%;display:block}
+button,a{font:900 1.6cqw system-ui;letter-spacing:.03em;color:white;text-decoration:none;background:#0a1632e3;border:.18cqw solid #ffffff70;border-radius:1cqw;padding:1cqw 2cqw;cursor:pointer;display:grid;place-items:center}
+button:active,.down{background:#087eaa;transform:translateY(2px)}
+nav{position:absolute;inset:auto 3% 4%;display:flex;align-items:center;justify-content:space-between}
+.primary{background:#ffcf31;color:#13182c;border-color:#fff19b;box-shadow:0 .45cqw #b9690d;font-size:2cqw;min-width:24cqw;font-style:italic}
+#drive{position:absolute;inset:auto 3% 4%;display:flex;gap:1.2cqw}
+#drive button{border-radius:50%;width:9cqw;height:9cqw;padding:0;font-size:3cqw}
+#drive #drift,#drive #power{font-size:1.55cqw}
+#drift{margin-left:auto}#power{background:#ffc51c;color:#101b33}#power:disabled{background:#102242cc;color:white}
+#pause{position:absolute;top:3%;right:3%;padding:.8cqw 1.5cqw}
+[hidden]{display:none!important}
+@media(orientation:portrait){main{width:min(100dvh,200vw);transform:rotate(90deg);position:absolute;left:50%;translate:-50% 0}}
+</style>
+<main><canvas width="960" height="480" id="screen"></canvas>
+<nav id="actions"><a href="./index.html?v=56">‹ STREET AKVA</a><button id="again" hidden>PILOTOS</button><button class="primary" id="go" disabled>CARREGANDO…</button></nav>
+<div hidden id="drive"><button id="left" aria-label="Esquerda">◀︎</button><button id="right" aria-label="Direita">▶︎</button><button id="drift">DRIFT</button><button id="power">PODER</button></div><button hidden id="pause">Ⅱ</button></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),canvas=$('screen'),c=canvas.getContext('2d'),pilots=['KELVIN','MOISÉS','COHEN','MARLLO'],colors=['#ff4743','#3eaaff','#ffcb32','#6edf49'],powers=['DISPARADA','TROCA DE SELA','ESCOLTA','DOSE DUPLA'],details=['Turbo de 3 segundos','Freia o rival à frente e dá turbo','Escudo e velocidade por 4 segundos','Dois turbos seguidos'],
+sheet=new Image(),sky=new Image(),L=720,finish=L*3,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sin=Math.sin,keys=new Set()
+let mode='loading',pick=0,player,cars,clock=0,now=0,last=0,smoke=[],message='',until=0,best=0,audio,engine,gain
+try{best=+localStorage.akvaTime||0}catch{}
+function sound(){
+ try{
+ if(!audio){audio=new AudioContext();engine=audio.createOscillator();engine.type='triangle';gain=audio.createGain();gain.gain.value=0;engine.connect(gain).connect(audio.destination);engine.start()}
+ audio.resume()
+ }catch{}
+}
+function beep(hz){
+ if(!audio)return
+ const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.19);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.2)
+}
+function set(m){
+ mode=m;keys.clear();document.querySelectorAll('.down').forEach(b=>b.classList.remove('down'))
+ $('drive').hidden=$('pause').hidden=m!=='race';$('actions').hidden=m==='race';$('again').hidden=m==='garage'
+ $('go').textContent=m==='garage'?'LARGAR  ›':m==='pause'?'CONTINUAR  ›':'REVANCHE  ›'
+ if(gain)gain.gain.value=m==='race'?.035:0
+}
+function say(s){message=s;until=clock+1.3}
+function start(){
+ sound();set('race');clock=-3;until=-3;smoke=[]
+ cars=[0,1,2,3].map(j=>({i:(pick+j)%4,x:[-.29,.29,-.33,.33][j],s:[0,0,6,6][j],v:0,turn:0,jump:0,boost:0,shield:0,cd:4+j*1.35,slow:0,charge:0,bump:0,second:0}))
+ player=cars[0];beep(400)
+}
+function activate(p){
+ if(p.cd>0||clock<0||p.time)return
+ p.cd=10
+ if(p.i===0)p.boost=3
+ if(p.i===1){
+ const target=cars.filter(q=>q.s>p.s&&!q.time&&!q.shield).sort((a,b)=>a.s-b.s)[0]
+ if(target){target.slow=1.65;if(target===player)say('MOISÉS • TROCA DE SELA')}
+ p.boost=target?1.8:3
+ }
+ if(p.i===2){p.shield=4;p.boost=2.2}
+ if(p.i===3){p.boost=1.6;p.second=2.3}
+ if(p===player){beep(800);say(powers[p.i])}
+}
+function press(id){
+ if(mode!=='race')return
+ keys.add(id);$(id).classList.add('down');if(id==='power')activate(player)
+}
+function release(id){keys.delete(id);$(id).classList.remove('down')}
+for(const b of $('drive').children){
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(b.id)}
+ b.onlostpointercapture=()=>release(b.id)
+}
+$('go').onclick=()=>mode==='pause'?set('race'):start()
+$('again').onclick=()=>set('garage')
+$('pause').onclick=()=>set('pause')
+document.onvisibilitychange=()=>{if(document.hidden&&mode==='race')set('pause')}
+canvas.onpointerdown=e=>{
+ if(mode!=='garage')return
+ let r=canvas.getBoundingClientRect(),vert=r.height>r.width
+ const x=960*(vert?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width),y=480*(vert?(r.right-e.clientX)/r.width:(e.clientY-r.top)/r.height)
+ if(x>=40&&x<920&&y>93&&y<354)pick=Math.floor((x-40)/220)
+}
+const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'drift',ShiftRight:'drift',Space:'power'}
+onkeydown=e=>{
+ if(e.repeat)return
+ if(e.code==='Escape'&&['race','pause'].includes(mode))return set(mode==='race'?'pause':'race')
+ if(e.code==='Enter'&&mode!=='race'&&mode!=='loading'){e.preventDefault();$('go').click();return}
+ let id=bindings[e.code];if(!id)return;e.preventDefault()
+ if(mode==='garage')pick=(pick+(id==='left'?3:id==='right'?1:0))%4
+ else press(id)
+}
+onkeyup=e=>{if(bindings[e.code])release(bindings[e.code])}
+const bends=[0,.72,.85,-.42,-1,-.48,0,.7,.98,-.85,-.62,0]
+function curve(s){let f=(s/L%1+1)%1*12,i=Math.floor(f)%12;return bends[i]+(bends[(i+1)%12]-bends[i])*clamp((f%1-.65)/.35,0,1)}
+const objects=[[58,-.45,'pad'],[93,.35,'cone'],[138,.22,'ramp'],[148,.22,'cone'],[197,-.53,'cone'],[232,.5,'pad'],[301,0,'cone'],[339,-.48,'ramp'],[356,-.48,'cone'],[410,.46,'cone'],[471,0,'pad'],[515,-.37,'cone'],[553,.35,'ramp'],[567,.35,'cone'],[618,-.28,'pad'],[665,.28,'cone']]
+function advance(dt){
+ const old=clock;clock+=dt
+ if(old<0&&Math.floor(old)!==Math.floor(clock))beep(clock<0?400:850)
+ if(clock<0)return
+ for(const p of cars){
+ if(p.time)continue
+ const me=p===player,b=curve(p.s),dir=+keys.has('right')-keys.has('left'),drifting=me&&keys.has('drift')&&dir&&p.v>12
+ for(const k of ['cd','slow','boost','shield','jump','bump','second'])p[k]=Math.max(0,p[k]-dt)
+ if(p.i===3&&p.second>0&&p.second<=dt){p.boost=1.6;p.second=0}
+ if(!me&&p.cd===0&&Math.abs(b)<.75)activate(p)
+ if(drifting){p.charge=Math.min(1,p.charge+dt);if(p.charge>.15)smoke.push({x:(Math.random()-.5)*104,y:409,t:0})}
+ else if(p.charge){if(p.charge>.45){p.boost=Math.max(p.boost,p.charge*1.35);say('TURBO DE DRIFT')}p.charge=0}
+ const lane=sin(p.s*.032+p.i*2)*.54
+ const steer=me?dir:clamp((lane-p.x)*2.7+b*.6,-1,1)
+ p.turn+=(steer-p.turn)*Math.min(1,dt*9)
+ p.x=clamp(p.x+dt*(p.turn*(drifting?1.48:1.12)-b*.74*p.v/32),-1.06,1.06)
+ const target=(me?33:29+p.i*.55)+(p.boost?13:0)-(drifting?2:0)
+ p.v+=(target*(p.slow?.36:Math.abs(p.x)>.86&&!p.shield?.52:1)-p.v)*dt*2.25
+ const prev=p.s;p.s+=dt*p.v
+ for(const [d,x,kind] of objects){
+ if(prev%L>=d||p.s%L<d||Math.abs(x-p.x)>.2||p.jump)continue
+ if(kind==='cone'&&!p.shield){p.slow=.8;p.v*=.55;if(me){say('CONES!');beep(100)}}
+ if(kind==='pad'){p.boost=Math.max(p.boost,1.25);if(me)say('TURBO')}
+ if(kind==='ramp'){p.jump=.87;p.boost=Math.max(p.boost,.9);if(me)say('SALTO')}
+ }
+ if(p.s>=finish)p.time=clock-(p.s-finish)/p.v
+ }
+ for(let i=1;i<4;i++)for(let j=i+1;j<4;j++){
+ const a=cars[i],b=cars[j]
+ if(!a.time&&!b.time&&!a.jump&&!b.jump&&Math.abs(a.s-b.s)<3&&Math.abs(a.x-b.x)<.34){
+ const push=(a.x>b.x?1:-1)*dt*2
+ a.x+=push;b.x-=push
+ }
+ }
+ for(const q of cars.slice(1)){
+ if(q.time||q.jump||player.jump||player.bump||Math.abs(q.s-player.s)>2.4||Math.abs(q.x-player.x)>.25)continue
+ const push=q.x>player.x?1:-1;q.x+=push*.2;player.bump=.48
+ if(player.shield||player.boost)q.slow=.8
+ else{player.x-=push*.14;player.v*=.84;beep(150)}
+ }
+ for(const f of smoke)f.t+=dt
+ smoke=smoke.filter(f=>f.t<.35)
+ if(engine)engine.frequency.value=54+player.v*2.8
+ if(player.time){
+ set('done');beep(730)
+ if(!best||player.time<best){best=player.time;try{localStorage.akvaTime=best}catch{}}
+ }
+}
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function oval(x,y,w,h,color){c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fillStyle=color;c.fill()}
+function poly(color,...points){c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.closePath();c.fillStyle=color;c.fill()}
+function label(t,x,y,size,color='#fff',align='center',max=940){
+ c.fillStyle=color;c.font='italic 1000 '+size+'px Arial, sans-serif';c.textAlign=align;c.fillText(t,x,y,max)
+}
+const gold='#ffcf31',dark='#091429'
+function kart(i,dir,x,y,w){
+ const a=[0,330,656,984,1312],b=[0,294,590,899,1199]
+ c.drawImage(sheet,a[dir],b[i],a[dir+1]-a[dir],b[i+1]-b[i],x-w/2,y-w*.92,w,w*.92)
+ if(i===2){
+ const X=x+w*[.145,.003,.182,-.18][dir],Y=y-w*[.225,.27,.27,.27][dir]
+ oval(X,Y,w*.09,w*.09,'#ffdc65');oval(X,Y,w*.079,w*.079,'#292032')
+ c.textAlign='center';c.fillStyle=gold;c.font='bold '+w*.125+'px serif';c.fillText('★',X,Y+w*.042)
+ }
+}
+function time(v){return Math.floor(v/60)+':'+(v%60).toFixed(2).padStart(5,'0')}
+function garage(){
+ c.drawImage(sky,0,0,960,480);rect(0,0,960,480,'#061026cf')
+ for(let k=0;k<12;k++)poly('#ffffff07',k*110,0,k*110+49,0,k*110-220,480,k*110-269,480)
+ label('AKVA',45,69,62,'white','left');label('KART',224,69,62,gold,'left')
+ label('GP DA CAVALARIA',913,43,21,gold,'right')
+ label('CIRCUITO DO REGIMENTO   /   3 VOLTAS',913,71,17,'white','right')
+ for(let i=0;i<4;i++){
+ const x=150+220*i,on=pick===i
+ const g=c.createLinearGradient(0,103,0,347);g.addColorStop(0,on?colors[i]:'#253554');g.addColorStop(1,'#081227')
+ poly(g,x-89,102,x+107,102,x+89,347,x-107,347)
+ rect(x-107,343,196,4,on?gold:'#657289')
+ oval(x,281,84,12,'#070d1d')
+ kart(i,0,x,289+(on?4*sin(now*.004):0),on?209:174)
+ label(pilots[i],x-4,309,25,on?gold:'white')
+ label(powers[i],x-5,332,15,colors[i])
+ }
+ label(details[pick],480,376,20,gold)
+ label(navigator.maxTouchPoints?'Aceleração automática   •   Segure DRIFT ao virar e solte para ganhar turbo':'Aceleração automática   •   ← →  Virar   •   Shift  Drift   •   Espaço  Poder',480,402,16)
+ if(best)label('RECORDE  '+time(best),307,445,16)
+}
+function tree(x,y,s){
+ rect(x-10*s,y-130*s,20*s,130*s,'#604233')
+ for(let i=0;i<4;i++){
+ const X=x+(i-1.5)*36*s,Y=y-(145+sin(i*2)*23)*s
+ oval(X,Y,60*s,49*s,'#14402e');oval(X,Y-14*s,55*s,43*s,i%2?'#388333':'#5c9b33');oval(X-9*s,Y-40*s,33*s,17*s,'#96bd3b')
+ }
+}
+function order(){return cars.slice().sort((a,b)=>a.time&&b.time?a.time-b.time:b.s-a.s)}
+function race(){
+ const p=player,H=146+12*sin(p.s*Math.PI/120),turn=curve(p.s)
+ c.drawImage(sky,0,0,1200,371,-95-turn*63,H-330,1150,356)
+ rect(0,H+18,960,360,'#42485a')
+ function proj(z){
+ const r=10/(10+z),y=H+(423-H)*r+sin(z/32)*sin(p.s*Math.PI/120)*19*(1-r)
+ const bend=curve(p.s+z*.4)*z*z*r*.34
+ return [480-p.x*430*r+bend,y,r]
+ }
+ function stripe(A,B,u,v,col){
+ const [x,y,s]=A,[X,Y,S]=B
+ poly(col,x+u*s,y+1.5,x+v*s,y+1.5,X+v*S,Y,X+u*S,Y)
+ }
+ let prev=proj(144)
+ for(let k=143;k>=-3;k--){
+ const z=k-(p.s%1),d=(Math.floor(p.s)+k+L)%L,a=proj(z),[x,y,s]=a
+ const alt=d%8<4
+ const grass=alt?'#8fb344':'#87ac41'
+ rect(0,prev[1],Math.max(0,x-434*s),Math.max(0,y-prev[1]+1),grass)
+ rect(x+434*s,prev[1],960,Math.max(0,y-prev[1]+1),grass)
+ for(const edge of [-1,1])stripe(a,prev,edge*463,edge*416,alt?'#eb4336':'#fff3ce')
+ stripe(a,prev,-420,420,alt?'#42485a':'#464c5d')
+ for(const side of [-1,1]){
+ stripe(a,prev,side*403,side*411,'#e7e7df')
+ if(d%8<4)stripe(a,prev,side*136,side*142,'#d8dce3')
+ }
+ if(d===0||d===1)for(let j=-10;j<10;j++)stripe(a,prev,j*42,(j+1)*42,(d+j)%2?'white':'#101524')
+ prev=a
+ }
+ const queue=[]
+ for(let k=-1;k<135;k++){
+ const z=k-p.s%1,d=(Math.floor(p.s)+k+L)%L
+ if(d%4===0)queue.push([z,()=>{
+ const [x,y,s]=proj(z),[X,Y,S]=proj(z+4)
+ for(let side of [-1,1]){
+ const u=x+side*522*s,U=X+side*522*S
+ if(d%20===0)tree(x+side*711*s,y,1.8*s)
+ for(let h of [31,65])poly('#e5e5de',u,y-h*s,u,y-(h+10)*s,U,Y-(h+10)*S,U,Y-h*S)
+ rect(u-5*s,y-92*s,11*s,92*s,'white')
+ if(Math.abs(curve(d+18))>.53&&side*curve(d+18)<0&&d%12===0){
+ rect(u-64*s,y-164*s,128*s,70*s,dark);label(side===1?'❮❮':'❯❯',u,y-109*s,57*s,gold)
+ }
+ }
+ }])
+ if(d===0)queue.push([z,()=>{
+ const [x,y,s]=proj(z)
+ for(let j of [-1,1])rect(x+(j*476-11)*s,y-386*s,22*s,386*s,dark)
+ rect(x-487*s,y-407*s,974*s,93*s,dark);rect(x-487*s,y-317*s,974*s,7*s,gold)
+ label('AKVA KART',x,y-340*s,67*s,gold)
+ }])
+ }
+ for(const [d,x,kind] of objects){
+ const z=(d-p.s%L+L+3)%L-3;if(z>125)continue
+ queue.push([z,()=>{
+ const A=proj(z),B=proj(z+3),[X,Y,s]=A,u=X+x*430*s
+ if(kind==='cone'){
+ oval(u,Y,37*s,8*s,'#0006');poly('#ff530e',u-29*s,Y,u,Y-85*s,u+29*s,Y)
+ rect(u-15*s,Y-40*s,30*s,11*s,'white');rect(u-34*s,Y-7*s,68*s,8*s,'#d02d0a')
+ }else{
+ if(kind==='ramp'){B[1]-=42*s;stripe(A,B,x*430-95,x*430+95,'#d05b15')}
+ else stripe(A,B,x*430-95,x*430+95,'#00bfdd')
+ for(let j=0;j<2;j++){let y=Y-(j*18+5)*s;poly('#fff',u-62*s,y,u,y-22*s,u+62*s,y,u+36*s,y,u,y-11*s,u-36*s,y)}
+ }
+ }])
+ }
+ for(const q of cars){
+ const z=q.s-p.s;if(z< -3||z>135)continue
+ queue.push([z,()=>{
+ const [X,Y,s]=proj(z),x=X+q.x*430*s,y=Y-91*sin(q.jump/.87*Math.PI)*s
+ oval(x,Y,86*s,17*s,'#0b102e77')
+ if(q.shield){c.strokeStyle='#63efff';c.lineWidth=4*s;c.beginPath();c.arc(x,y-72*s,102*s,0,7);c.stroke()}
+ if(q.boost)for(const off of [-1,1]){
+ const u=x+off*15*s;poly('#20ceff',u-16*s,y-21*s,u+16*s,y-21*s,u,y+(28+12*sin(now*.04))*s)
+ }
+ kart(q.i,Math.abs(q.turn)<.38?1:q.turn<0?2:3,x,y+sin(q.s*2)*1.3,166*s)
+ if(q!==p&&z>2&&z<46){rect(x-47,y-182*s-17,94,21,dark);label(pilots[q.i],x,y-182*s,15,colors[q.i])}
+ }])
+ }
+ queue.sort((a,b)=>b[0]-a[0]).forEach(e=>e[1]())
+ for(const f of smoke){oval(480+f.x,410+f.t*125,6+f.t*32,7+f.t*29,'#ffffff66');rect(480+f.x*1.4,410+f.t*127,4,10,gold)}
+ rect(22,14,222,69,dark);label((order().indexOf(p)+1)+'º',65,66,49,gold);label('VOLTA '+Math.min(3,1+Math.floor(p.s/L))+' / 3',161,44,22);label(time(Math.max(clock,0)),161,69,19)
+ rect(265,32,430,6,dark)
+ for(const q of cars.slice().reverse())oval(265+430*q.s/finish,35,q===p?9:6,6,colors[q.i])
+ rect(731,16,128,43,dark);label(Math.round(p.v*3.6)+' km/h',795,45,21)
+ if(clock<0)label(Math.ceil(-clock),480,226,100,gold)
+ else if(clock<.8||until>clock){rect(319,65,322,39,dark);label(clock<.8?'VAI!':message,480,93,23,gold,'center',308)}
+ rect(372,446,216,23,dark);rect(372,441,216*(1-p.cd/10),5,gold);label(powers[p.i],480,464,16)
+ $('power').disabled=p.cd>0||clock<0;$('power').textContent=p.cd>0?Math.ceil(p.cd)+'s':'PODER'
+}
+function frame(t){
+ const dt=Math.min(.06,(t-last)/1000);last=t;now=t
+ if(mode==='garage')garage()
+ else if(mode!=='loading'){
+ if(mode==='race'){const n=Math.ceil(dt*60);for(let i=0;i<n&&mode==='race';i++)advance(dt/n)}
+ race()
+ if(mode==='pause'||mode==='done'){
+ rect(0,0,960,480,'#050c21df')
+ if(mode==='pause')label('PAUSA',480,221,57,gold)
+ else{
+ label('GP DA CAVALARIA',480,69,43,gold)
+ const result=order()
+ ;[1,0,2].forEach((n,j)=>{
+ let q=result[n],x=480+(j-1)*222,y=n===0?231:267
+ kart(q.i,0,x,y,n===0?177:139)
+ rect(x-103,y,206,325-y,n===0?gold:'#2d4362');label((n+1)+'º  '+pilots[q.i],x,y+36,23,n===0?dark:'white')
+ })
+ label('4º  '+pilots[result[3].i]+'     /     SEU TEMPO  '+time(player.time)+'     /     RECORDE  '+time(best),480,368,20)
+ }
+ }
+ }
+ requestAnimationFrame(frame)
+}
+Promise.all([['kart56.png',sheet],['assets47/c459e139de36ef22.jpeg',sky]].map(([url,img])=>new Promise((ok,bad)=>{img.onload=ok;img.onerror=bad;img.src=url}))).then(()=>{$('go').disabled=false;set('garage');requestAnimationFrame(frame)}).catch(()=>{$('go').textContent='TENTAR DE NOVO';$('go').disabled=false;$('go').onclick=()=>location.reload()})
+</script></html>
